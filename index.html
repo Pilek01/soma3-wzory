@@ -282,14 +282,17 @@
     }
 
     .modal-content {
-        background: var(--bg-secondary);
-        border-radius: 10px;
+        background: rgba(17, 29, 43, 0.82);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 122, 61, 0.22);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45), 0 0 40px rgba(255, 122, 61, 0.08);
+        border-radius: 12px;
         padding: 2rem;
         max-width: 900px;
         width: 100%;
         max-height: 90vh;
         overflow-y: auto;
-        box-shadow: 0 8px 32px rgba(0,0,0,0.6);
         animation: slideIn 0.3s;
     }
 
@@ -324,6 +327,12 @@
         color: var(--text-primary);
     }
 
+    .required-asterisk {
+        color: var(--danger);
+        margin-left: 0.25rem;
+        font-weight: 900;
+    }
+
     .form-group input,
     .form-group textarea,
     .form-group select {
@@ -334,7 +343,21 @@
         border-radius: 5px;
         color: var(--text-primary);
         font-size: 1rem;
-        transition: border-color 0.3s;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .form-group input:hover,
+    .form-group textarea:hover,
+    .form-group select:hover {
+        border-color: rgba(255, 122, 61, 0.25);
+        background: rgba(27, 42, 60, 0.5);
+    }
+
+    body.light-mode .form-group input:hover,
+    body.light-mode .form-group textarea:hover,
+    body.light-mode .form-group select:hover {
+        border-color: rgba(23, 32, 51, 0.22);
+        background: #fbfcfd;
     }
 
     .form-group input:focus,
@@ -342,6 +365,15 @@
     .form-group select:focus {
         outline: none;
         border-color: var(--accent);
+        background: var(--bg-primary);
+        box-shadow: 0 0 12px rgba(255, 122, 61, 0.18);
+    }
+
+    body.light-mode .form-group input:focus,
+    body.light-mode .form-group textarea:focus,
+    body.light-mode .form-group select:focus {
+        background: #ffffff;
+        box-shadow: 0 0 12px rgba(255, 122, 61, 0.12);
     }
 
     .form-group textarea {
@@ -860,7 +892,7 @@
             font-size: 1.5rem;
         }
     }
-    /* Flexo PRO treatment for SOMA 3 Wzory v2.0.1 */
+    /* Flexo PRO treatment for SOMA 3 Wzory v2.0.3 */
     :root {
         --bg-primary: #08111c;
         --bg-secondary: #111d2b;
@@ -1359,6 +1391,12 @@
         background: var(--surface);
     }
 
+    body.light-mode .modal-content {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(23, 32, 51, 0.12);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.12);
+    }
+
     .search-bar {
         position: sticky;
         top: 86px;
@@ -1747,9 +1785,17 @@
         min-width: 820px;
     }
 
+    .pattern-sections-table tbody tr:nth-child(even) {
+        background: rgba(255, 122, 61, 0.03);
+    }
+
+    body.light-mode .pattern-sections-table tbody tr:nth-child(even) {
+        background: rgba(23, 32, 51, 0.035);
+    }
+
     .pattern-sections-table th,
     .pattern-sections-table td {
-        padding: 0.65rem;
+        padding: 0.8rem 0.65rem;
         border-bottom: 1px solid rgba(219, 231, 244, 0.10);
         vertical-align: top;
     }
@@ -1772,15 +1818,15 @@
     }
 
     .pattern-sections-table input {
-        min-height: 22px;
+        min-height: 28px;
         padding-left: 0.85rem;
-        padding-top: 0.35rem;
-        padding-bottom: 0.35rem;
+        padding-top: 0.45rem;
+        padding-bottom: 0.45rem;
     }
 
     .section-input-stack {
         display: grid;
-        gap: 0.45rem;
+        gap: 0.65rem;
     }
 
     .mini-preset-strip {
@@ -1790,6 +1836,13 @@
         max-height: 58px;
         overflow-y: auto;
         padding-right: 0.2rem;
+        margin-top: 0.05rem;
+        align-items: center;
+    }
+
+    .anilox-preset-strip {
+        margin-top: 0.45rem;
+        padding-top: 0.08rem;
     }
 
     .mini-preset-btn {
@@ -1802,6 +1855,16 @@
         font-weight: 850;
         line-height: 1;
         padding: 0.35rem 0.5rem;
+        box-sizing: border-box;
+        width: auto !important;
+        min-width: 0;
+        min-height: 22px;
+        height: 22px;
+        max-height: 22px;
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
 
@@ -1811,9 +1874,23 @@
         background: rgba(255, 122, 61, 0.16);
     }
 
+    .mini-preset-btn.active {
+        border-color: rgba(255, 122, 61, 0.92);
+        background: rgba(255, 122, 61, 0.24);
+        color: #ffd2b6;
+        box-shadow: 0 0 0 1px rgba(255, 122, 61, 0.18), 0 0 14px rgba(255, 122, 61, 0.34);
+    }
+
     .mini-preset-btn.cyan { color: var(--cyan); }
     .mini-preset-btn.magenta { color: var(--magenta); }
     .mini-preset-btn.yellow { color: var(--yellow); }
+
+    .mini-preset-btn.cyan.active,
+    .mini-preset-btn.magenta.active,
+    .mini-preset-btn.yellow.active {
+        color: #ffd2b6;
+    }
+
     .mini-preset-btn.black {
         background: #05070b;
         border-color: rgba(255,255,255,0.70);
@@ -1822,26 +1899,57 @@
     }
 
     .mini-color-control {
+        position: relative;
         display: inline-flex;
         align-items: center;
-        gap: 0.22rem;
-        padding: 0.12rem 0.16rem;
-        border: 1px dashed rgba(219, 231, 244, 0.34);
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 1px solid rgba(255,255,255,0.62);
         border-radius: 999px;
-        background: rgba(255,255,255,0.05);
+        background: var(--picked-color, #f68b3a);
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.18), 0 5px 12px rgba(0,0,0,0.24);
+        cursor: pointer;
+        overflow: hidden;
+        transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .mini-color-control:hover {
+        transform: translateY(-1px);
+        border-color: rgba(255, 122, 61, 0.72);
+        filter: brightness(1.08);
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.26), 0 0 0 3px rgba(255, 122, 61, 0.12), 0 7px 14px rgba(0,0,0,0.28);
+    }
+
+    .mini-color-control::after {
+        content: "";
+        position: absolute;
+        inset: 3px 3px auto auto;
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.48);
+        pointer-events: none;
     }
 
     .mini-color-input {
-        width: 24px;
-        min-width: 24px;
-        height: 22px;
-        min-height: 22px;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        min-width: 100%;
+        max-width: 100%;
+        height: 100%;
+        min-height: 100%;
+        max-height: 100%;
+        flex: 0 0 100%;
         padding: 0;
-        border: 1px solid rgba(255,255,255,0.28);
+        border: 0;
         border-radius: 999px;
         background: transparent;
         cursor: pointer;
-        overflow: hidden;
+        opacity: 0;
     }
 
     .mini-color-input::-webkit-color-swatch-wrapper {
@@ -1851,14 +1959,52 @@
     .mini-color-input::-webkit-color-swatch {
         border: 0;
         border-radius: 999px;
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,0.24);
     }
 
-    .mini-color-apply {
-        min-width: 22px;
-        height: 22px;
-        padding: 0;
+    .mini-color-input::-moz-color-swatch {
+        border: 0;
         border-radius: 999px;
-        font-size: 0.72rem;
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,0.24);
+    }
+
+    .mini-color-status {
+        display: inline-flex;
+        align-items: center;
+        min-height: 22px;
+        padding: 0.18rem 0.48rem;
+        border: 1px solid rgba(219, 231, 244, 0.16);
+        border-radius: 999px;
+        background: rgba(255,255,255,0.055);
+        color: var(--text-secondary);
+        font-size: 0.7rem;
+        font-weight: 850;
+        line-height: 1;
+        white-space: nowrap;
+    }
+
+    .mini-color-status.from-db {
+        color: #89e6ff;
+        border-color: rgba(0, 216, 255, 0.34);
+        background: rgba(0, 216, 255, 0.08);
+    }
+
+    .mini-color-status.new-global {
+        color: #9ff5b5;
+        border-color: rgba(74, 222, 128, 0.34);
+        background: rgba(74, 222, 128, 0.08);
+    }
+
+    .mini-color-status.override {
+        color: #ffd2b6;
+        border-color: rgba(255, 122, 61, 0.42);
+        background: rgba(255, 122, 61, 0.11);
+    }
+
+    .mini-color-status.missing {
+        color: #ffe08a;
+        border-color: rgba(255, 216, 77, 0.36);
+        background: rgba(255, 216, 77, 0.08);
     }
 
     .save-steps {
@@ -1907,6 +2053,149 @@
 
     .client-number-preview.active {
         display: block;
+    }
+
+    .colors-admin-toolbar {
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) auto;
+        gap: 0.85rem;
+        align-items: center;
+        margin-bottom: 1rem;
+    }
+
+    .colors-admin-summary {
+        color: var(--text-secondary);
+        font-weight: 800;
+        font-size: 0.92rem;
+    }
+
+    .colors-admin-search {
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) auto;
+        gap: 0.65rem;
+        align-items: center;
+        margin-bottom: 0.85rem;
+    }
+
+    .colors-admin-search input {
+        min-height: 46px;
+        padding-left: 1rem;
+        border-radius: 10px;
+        font-size: 1rem;
+    }
+
+    .colors-admin-search small {
+        color: var(--text-secondary);
+        font-weight: 750;
+    }
+
+    .colors-admin-search-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        grid-column: 1 / -1;
+    }
+
+    .colors-admin-filter {
+        display: inline-flex;
+        gap: 0.28rem;
+        padding: 0.22rem;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: rgba(7, 13, 22, 0.46);
+    }
+
+    .colors-admin-filter button {
+        border: 0;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-size: 0.78rem;
+        font-weight: 900;
+        padding: 0.45rem 0.7rem;
+        transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .colors-admin-filter button.active {
+        background: rgba(255, 122, 61, 0.22);
+        color: #ffd2b6;
+        box-shadow: inset 0 0 0 1px rgba(255, 122, 61, 0.32);
+    }
+
+    .colors-admin-list {
+        display: grid;
+        gap: 0.55rem;
+        max-height: min(62vh, 620px);
+        overflow-y: auto;
+        padding-right: 0.2rem;
+    }
+
+    .color-admin-row {
+        display: grid;
+        grid-template-columns: minmax(160px, 1fr) 64px 110px minmax(150px, 0.8fr);
+        gap: 0.75rem;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: rgba(7, 13, 22, 0.44);
+        padding: 0.7rem 0.8rem;
+    }
+
+    .color-admin-row.hidden {
+        display: none;
+    }
+
+    .color-admin-name {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        min-width: 0;
+        color: var(--text);
+        font-weight: 900;
+    }
+
+    .color-admin-dot {
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        flex: 0 0 18px;
+        border: 1px solid rgba(255,255,255,0.35);
+        background: rgba(255,255,255,0.12);
+        box-shadow: 0 0 12px rgba(255,255,255,0.08);
+    }
+
+    .color-admin-row input[type="color"] {
+        width: 48px;
+        min-width: 48px;
+        height: 38px;
+        padding: 0;
+        border-radius: 999px;
+        cursor: pointer;
+    }
+
+    .color-admin-row input[type="text"] {
+        min-height: 38px;
+        padding-left: 0.75rem;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.92rem;
+    }
+
+    .color-admin-meta {
+        color: var(--text-secondary);
+        font-size: 0.82rem;
+        line-height: 1.35;
+        font-weight: 750;
+    }
+
+    .color-admin-empty {
+        border: 1px dashed rgba(219, 231, 244, 0.26);
+        border-radius: 10px;
+        padding: 1rem;
+        color: var(--text-secondary);
+        text-align: center;
+        font-weight: 850;
     }
 
     @media (max-width: 760px) {
@@ -1964,6 +2253,7 @@
                 <div class="title" onclick="showClients()">SOMA 3 - Wzory</div>
             </div>
             <div class="header-controls">
+    <button class="btn btn-secondary" onclick="showColorsAdminModal()" id="colorsAdminBtn" style="display: none;">🎨 Kolory</button>
     <button class="btn btn-secondary" onclick="showBlankTemplateModal()" title="Wydrukuj pustą tabelkę">📋 Pusta tabelka</button>
     <div class="patterns-count-badge" id="patternsCountBadge" title="Liczba aktualnych wzorów zapisanych w aplikacji">
         <span>📚</span>
@@ -2022,7 +2312,7 @@
     <script>
         const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwS21_bzM4vzYQ6UG2znS2LRk9qIrigU5pCzs-Hd-tNpFMQhzNuFdXM-K6HR6MUBEQ/exec';
         const SHEET_ID = '1fuZNtN2mIgGg-DrXg_QiflrikCcceiAqJx4QdRVP8K4';
-        const APP_VERSION = '2.0.1';
+        const APP_VERSION = '2.0.3';
         const ADMIN_PASSWORD = 'admin123';
         const SESSION_DURATION = 60 * 60 * 1000; // 1 godzina w milisekundach
         const CACHE_KEY = 'soma3_cache_v2';
@@ -2038,6 +2328,9 @@
         let history = [];
         let isGuest = false;
         let aniloxy = [];
+        let colorRecords = [];
+        let colorMap = new Map();
+        let colorsSheetName = 'kolor';
         let users = [];
         let currentView = 'clients';
         let currentClient = null;
@@ -2162,11 +2455,15 @@ function loginAsGuest() {
 function hideLoginScreen() {
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('logoutBtn').style.display = 'block';
+    document.getElementById('googleSheetsBtn').style.display = 'none';
+    const colorsBtn = document.getElementById('colorsAdminBtn');
+    if (colorsBtn) colorsBtn.style.display = 'none';
     updatePatternCountBadge();
     
     // Pokaż przycisk Google Sheets tylko dla Kamila
     if (currentUser === 'Kamil') {
         document.getElementById('googleSheetsBtn').style.display = 'block';
+        if (colorsBtn) colorsBtn.style.display = 'block';
     }
 }
 
@@ -2326,9 +2623,19 @@ async function batchAppendToSheet(sheetName, rows) {
                     comments: data.comments || comments,
                     history: data.history || history,
                     aniloxy: data.aniloxy || aniloxy,
+                    colorRecords: data.colorRecords || colorRecords,
                     users: data.users || users,
                     timestamp: Date.now()
                 };
+
+                if (!hasUsableAppData(cacheData)) {
+                    console.warn('Pomijam zapis cache: dane wyglądają na niepełne.', {
+                        clients: cacheData.clients?.length || 0,
+                        patterns: cacheData.patterns?.length || 0,
+                        sections: cacheData.sections?.length || 0
+                    });
+                    return;
+                }
 
                 localStorage.setItem(CACHE_KEY, JSON.stringify(cacheData));
                 localStorage.setItem(CACHE_TIMESTAMP_KEY, Date.now().toString());
@@ -2370,12 +2677,63 @@ async function batchAppendToSheet(sheetName, rows) {
         }
 
         // Ładowanie wszystkich danych
+        function hasUsableAppData(data) {
+            return !!data &&
+                Array.isArray(data.clients) && data.clients.length > 0 &&
+                Array.isArray(data.patterns) && data.patterns.length > 0 &&
+                Array.isArray(data.sections) && data.sections.length > 0;
+        }
+
+        function applyCachedAppData(cached) {
+            clients = cached.clients || [];
+            sections = cached.sections || [];
+            comments = cached.comments || [];
+            history = cached.history || [];
+            aniloxy = cached.aniloxy || [];
+            colorRecords = cached.colorRecords || [];
+            rebuildColorMap();
+            users = cached.users || users || [];
+
+            window.allPatternsWithParents = cached.patterns || [];
+            const patternGroups = {};
+            (cached.patterns || []).forEach(pattern => {
+                const key = `${pattern.klient_id}_${pattern.numer}`;
+                if (!patternGroups[key] || parseInt(pattern.id) > parseInt(patternGroups[key].id)) {
+                    patternGroups[key] = pattern;
+                }
+            });
+            patterns = Object.values(patternGroups);
+        }
+
+        function loadLastKnownGoodCache() {
+            try {
+                const cached = localStorage.getItem(CACHE_KEY);
+                if (!cached) return null;
+                const data = JSON.parse(cached);
+                return hasUsableAppData(data) ? data : null;
+            } catch (error) {
+                console.error('Błąd odczytu ostatniego cache:', error);
+                return null;
+            }
+        }
+
+        function assertCriticalSheetData(clientsData, patternsData, sectionsData, aniloxyData) {
+            const missing = [];
+            if (!Array.isArray(clientsData) || clientsData.length <= 1) missing.push('Klienci');
+            if (!Array.isArray(patternsData) || patternsData.length <= 1) missing.push('Wzory');
+            if (!Array.isArray(sectionsData) || sectionsData.length <= 1) missing.push('Sekcje');
+            if (!Array.isArray(aniloxyData) || aniloxyData.length <= 1) missing.push('Aniloxy');
+            if (missing.length) {
+                throw new Error(`Niepełny odczyt z Google Sheets (${missing.join(', ')}). Nie nadpisuję ostatnich poprawnych danych.`);
+            }
+        }
+
         async function loadAllData(forceRefresh = false) {
             try {
                 // Spróbuj z cache
                 if (!forceRefresh) {
                     const cached = loadFromCache();
-                    if (cached) {
+                    if (cached && hasUsableAppData(cached)) {
                         // Zaktualizuj tekst ładowania
                         const loadingText = document.getElementById('loadingText');
                         if (loadingText) loadingText.textContent = 'Ładowanie z cache... ⚡';
@@ -2386,6 +2744,8 @@ async function batchAppendToSheet(sheetName, rows) {
                         comments = cached.comments || [];
                         history = cached.history || [];
                         aniloxy = cached.aniloxy || [];
+                        colorRecords = cached.colorRecords || [];
+                        rebuildColorMap();
                         users = cached.users || [];
 
                         window.allPatternsWithParents = cached.patterns || [];
@@ -2416,14 +2776,17 @@ async function batchAppendToSheet(sheetName, rows) {
                 }
 
                 // Jeśli brak cache - pełne ładowanie
-                const [clientsData, patternsData, sectionsData, commentsData, historyData, aniloxyData] = await Promise.all([
+                const [clientsData, patternsData, sectionsData, commentsData, historyData, aniloxyData, colorsData] = await Promise.all([
                     fetchSheetData('Klienci'),
                     fetchSheetData('Wzory'),
                     fetchSheetData('Sekcje'),
                     fetchSheetData('Uwagi'),
                     fetchSheetData('Historia'),
-                    fetchSheetData('Aniloxy')
+                    fetchSheetData('Aniloxy'),
+                    fetchColorsSheetData()
                 ]);
+
+                assertCriticalSheetData(clientsData, patternsData, sectionsData, aniloxyData);
 
                 clients = clientsData.slice(1).filter(row => row[0]).map(row => ({
                     id: String(row[0] || '').trim(),
@@ -2466,7 +2829,8 @@ patterns = Object.values(patternGroups);
                     wzor_id: String(row[0] || '').trim(),
                     nr_sekcji: parseInt(row[1]) || 0,
                     kolor: String(row[2] || '').trim(),
-                    anilox: String(row[3] || '').trim()
+                    anilox: String(row[3] || '').trim(),
+                    kolor_hex_override: String(row[4] || '').trim()
                 }));
 
                 comments = commentsData.slice(1).filter(row => row[0]).map(row => ({
@@ -2484,6 +2848,13 @@ patterns = Object.values(patternGroups);
                 }));
 
                 aniloxy = aniloxyData.slice(1).filter(row => row[0]).map(row => row[0]);
+                colorRecords = colorsData.slice(1).filter(row => row[0]).map(row => ({
+                    nazwa: String(row[0] || '').trim(),
+                    hex: normalizeHexColor(row[1] || ''),
+                    autor: String(row[2] || '').trim(),
+                    data: String(row[3] || '').trim()
+                }));
+                rebuildColorMap();
 
                 console.log('Załadowano dane:', {
                     klienci: clients.length,
@@ -2491,7 +2862,8 @@ patterns = Object.values(patternGroups);
                     sekcje: sections.length,
                     uwagi: comments.length,
                     historia: history.length,
-                    aniloxy: aniloxy.length
+                    aniloxy: aniloxy.length,
+                    kolory: colorRecords.length
                 });
 
                 // Zapisz do cache
@@ -2502,11 +2874,30 @@ patterns = Object.values(patternGroups);
                     comments,
                     history,
                     aniloxy,
+                    colorRecords,
                     users
                 });
 
                 renderView();
             } catch (error) {
+                const fallbackCache = loadLastKnownGoodCache();
+                const hasCurrentData = Array.isArray(patterns) && patterns.length > 0 && Array.isArray(clients) && clients.length > 0;
+
+                if (fallbackCache) {
+                    applyCachedAppData(fallbackCache);
+                    renderView();
+                    showSuccessMessage('Nie udało się odświeżyć danych online. Pokazuję ostatnią zapisaną wersję.');
+                    console.warn('Użyto ostatniego poprawnego cache po błędzie odczytu:', error);
+                    return;
+                }
+
+                if (hasCurrentData) {
+                    renderView();
+                    showSuccessMessage('Nie udało się odświeżyć danych online. Zostawiam aktualnie załadowane dane.');
+                    console.warn('Zostawiono aktualne dane po błędzie odczytu:', error);
+                    return;
+                }
+
                 document.getElementById('content').innerHTML = `
                     <div class="error-message">
                         <strong>Błąd połączenia z Google Sheets</strong><br>
@@ -3006,11 +3397,11 @@ function closeModalAndReload() {
         <div class="modal-header">Dodaj Wzór dla: ${escapeHtml(currentClient.nazwa)}</div>
         <form id="addPatternForm" onsubmit="addPattern(event)">
                     <div class="form-group">
-                        <label>Numer Wzoru *</label>
+                        <label>Numer Wzoru <span class="required-asterisk">*</span></label>
                         <input type="text" name="numer" required placeholder="np. 1, 003">
                     </div>
                     <div class="form-group">
-                        <label>Nazwa Wzoru *</label>
+                        <label>Nazwa Wzoru <span class="required-asterisk">*</span></label>
                         <input type="text" name="nazwa" required placeholder="np. Diamant cukier biały 1kg">
                     </div>
                     
@@ -3105,12 +3496,14 @@ function closeModalAndReload() {
                     ''
                 ]);
 
+                await ensureGlobalColorsFromForm(formData);
                 // Zbierz wszystkie sekcje do jednego batcha
 const sectionsData = [];
 for (let i = 1; i <= 10; i++) {
     const kolor = formData.get(`kolor_${i}`)?.trim() || '';
     const anilox = formData.get(`anilox_${i}`)?.trim() || '';
-    sectionsData.push([patternId, i, kolor, anilox]);
+    const decision = getSectionHexDecision(formData, i);
+    sectionsData.push([patternId, i, decision.kolor, anilox, decision.overrideHex]);
 }  // ← TUTAJ MUSI BYĆ "}" żeby zamknąć pętlę for
 
 // Zapisz wszystkie sekcje JEDNYM requestem
@@ -3288,15 +3681,9 @@ await batchAppendToSheet('Sekcje', sectionsData);
             currentPattern.id
         ]);
 
-        // Zbierz wszystkie sekcje do jednego batcha
-const sectionsData = [];
-for (let i = 1; i <= 10; i++) {
-    const kolor = formData.get(`kolor_${i}`)?.trim() || '';
-    const anilox = formData.get(`anilox_${i}`)?.trim() || '';
-    sectionsData.push([newPatternId, i, kolor, anilox]);
-}
-// Zapisz wszystkie sekcje JEDNYM requestem
-await batchAppendToSheet('Sekcje', sectionsData);
+        await ensureGlobalColorsFromForm(formData);
+        const sectionsData = buildSectionsDataFromForm(formData, newPatternId);
+        await batchAppendToSheet('Sekcje', sectionsData);
 
 // Zbierz wszystkie uwagi do jednego batcha
 const oldComments = comments.filter(c => c.wzor_id === currentPattern.id);
@@ -3495,11 +3882,11 @@ if (oldComments.length > 0) {
                 </p>
                 <form id="copyPatternForm" onsubmit="saveCopiedPattern(event)">
                     <div class="form-group">
-                        <label>Numer Wzoru *</label>
+                        <label>Numer Wzoru <span class="required-asterisk">*</span></label>
                         <input type="text" name="numer" required placeholder="np. 1, 003" value="${escapeHtml(currentPattern.numer)}">
                     </div>
                     <div class="form-group">
-                        <label>Nazwa Wzoru *</label>
+                        <label>Nazwa Wzoru <span class="required-asterisk">*</span></label>
                         <input type="text" name="nazwa" required placeholder="np. Diamant cukier biały 1kg" value="${escapeHtml(currentPattern.nazwa)}">
                     </div>
                     
@@ -3554,6 +3941,69 @@ if (oldComments.length > 0) {
             `);
         }
 
+        showCopyPatternForm = function(patternSections, originalClient) {
+            const usedColors = [...new Set(sections.map(section => section.kolor).filter(Boolean))].sort();
+            const allAnilox = getAvailableAniloxPresets();
+            const colorOptions = usedColors.map(color => `<option value="${escapeHtml(color)}">`).join('');
+            const aniloxOptions = allAnilox.map(item => `<option value="${escapeHtml(item)}">`).join('');
+
+            showModal(`
+                <div class="modal-header">Nowy wzór na podstawie: ${escapeHtml(currentPattern.nazwa)}</div>
+                <form id="copyPatternForm" class="pattern-form-shell" onsubmit="saveCopiedPattern(event)">
+                    <div class="pattern-form-panel">
+                        <div class="pattern-form-panel-title">Dane kopii</div>
+                        <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                            Klient docelowy: <strong>${escapeHtml(currentClient.numer)} | ${escapeHtml(currentClient.nazwa)}</strong><br>
+                            Kopiujesz z: ${escapeHtml(originalClient.numer)} | ${escapeHtml(originalClient.nazwa)}
+                        </p>
+                        <div class="pattern-meta-grid">
+                            <div class="form-group">
+                                <label>Numer wzoru z karty produkcyjnej <span class="required-asterisk">*</span></label>
+                                <input type="text" name="numer" required placeholder="np. 186" value="${escapeHtml(currentPattern.numer)}">
+                                <small class="field-help">
+                                    Jeśli na karcie masz zapis typu <strong>26/186</strong>, wpisz tutaj tylko drugą część, czyli <strong>186</strong>.
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label>Nazwa wzoru <span class="required-asterisk">*</span></label>
+                                <input type="text" name="nazwa" required placeholder="np. Diamant cukier biały 1kg" value="${escapeHtml(currentPattern.nazwa)}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pattern-form-panel">
+                        <div class="pattern-form-panel-title">Sekcje 1-10</div>
+                        <p style="color: var(--text-secondary); margin-bottom: 0.85rem;">
+                            Sekcje zostały skopiowane z oryginału. Edytuj tylko to, co trzeba przed zapisaniem.
+                        </p>
+                        <div class="sections-table-wrap">
+                            <table class="pattern-sections-table">
+                                <thead>
+                                    <tr>
+                                        <th>Sekcja</th>
+                                        <th>Kolor</th>
+                                        <th>Anilox</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${buildPatternSectionRows(patternSections, { colorListId: 'colors-list-copy', aniloxListId: 'anilox-list-copy' })}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <datalist id="colors-list-copy">${colorOptions}</datalist>
+                    <datalist id="anilox-list-copy">${aniloxOptions}</datalist>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn">Zapisz wzór</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Anuluj</button>
+                    </div>
+                </form>
+            `);
+            requestAnimationFrame(updateAllPatternPresetActive);
+        };
+
         async function saveCopiedPattern(event) {
             event.preventDefault();
             
@@ -3592,12 +4042,14 @@ if (oldComments.length > 0) {
                     ''
                 ]);
 
+                await ensureGlobalColorsFromForm(formData);
                 // Zbierz wszystkie sekcje do jednego batcha
 const sectionsData = [];
 for (let i = 1; i <= 10; i++) {
     const kolor = formData.get(`kolor_${i}`)?.trim() || '';
     const anilox = formData.get(`anilox_${i}`)?.trim() || '';
-    sectionsData.push([newPatternId, i, kolor, anilox]);
+    const decision = getSectionHexDecision(formData, i);
+    sectionsData.push([newPatternId, i, decision.kolor, anilox, decision.overrideHex]);
 }
 // Zapisz wszystkie sekcje JEDNYM requestem
 await batchAppendToSheet('Sekcje', sectionsData);
@@ -4458,10 +4910,10 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             }, 3000);
         }
 
-        // Zamykanie modalu po kliknięciu w tło
+        // Zamykanie modalu po kliknięciu w tło (wyłączone zamykanie przez kliknięcie poza obszarem modalu)
         document.addEventListener('click', (e) => {
             if (e.target.id === 'modal') {
-                closeModal();
+                // closeModal();
             }
         });
 
@@ -4471,6 +4923,10 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             const div = document.createElement('div');
             div.textContent = text;
             return div.innerHTML;
+        }
+
+        function escapeAttribute(text) {
+            return escapeHtml(text).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         // Synchronizacja w tle
@@ -4557,7 +5013,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             }
         }, 5 * 60 * 1000);
 
-        // SOMA 3 Wzory v2.0.1 - UX, performance and safety layer
+        // SOMA 3 Wzory v2.0.3 - UX, performance and safety layer
         const somaState = {
             indexesDirty: true,
             clientById: new Map(),
@@ -4919,6 +5375,316 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             }
         }
 
+        function normalizeColorName(value) {
+            return String(value || '').trim().toLowerCase();
+        }
+
+        function normalizeHexColor(value) {
+            const hex = String(value || '').trim();
+            if (!hex) return '';
+            if (/^#[0-9a-f]{6}$/i.test(hex)) return hex.toLowerCase();
+            if (/^[0-9a-f]{6}$/i.test(hex)) return `#${hex.toLowerCase()}`;
+            return '';
+        }
+
+        function getPolishTimestamp() {
+            return new Date().toLocaleString('pl-PL', {
+                timeZone: 'Europe/Warsaw',
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+        }
+
+        function rebuildColorMap() {
+            colorMap = new Map();
+            (colorRecords || []).forEach(record => {
+                const key = normalizeColorName(record.nazwa);
+                if (!key) return;
+                colorMap.set(key, {
+                    nazwa: String(record.nazwa || '').trim(),
+                    hex: normalizeHexColor(record.hex),
+                    autor: String(record.autor || '').trim(),
+                    data: String(record.data || '').trim()
+                });
+            });
+        }
+
+        function getGlobalColorHex(colorName) {
+            const record = colorMap.get(normalizeColorName(colorName));
+            return normalizeHexColor(record?.hex || '');
+        }
+
+        function hasGlobalColorName(colorName) {
+            return colorMap.has(normalizeColorName(colorName));
+        }
+
+        function getSectionDisplayHex(section) {
+            return normalizeHexColor(section?.kolor_hex_override || '') || getGlobalColorHex(section?.kolor || '');
+        }
+
+        function getColorsSheetCandidates() {
+            return [...new Set([colorsSheetName, 'kolor', 'Kolor', 'Kolory', 'kolory', 'KOLOR'].filter(Boolean))];
+        }
+
+        async function fetchColorsSheetData() {
+            const sheetCandidates = getColorsSheetCandidates();
+            for (const sheetName of [...new Set(sheetCandidates.filter(Boolean))]) {
+                const data = await fetchSheetData(sheetName);
+                if (data.length) {
+                    colorsSheetName = sheetName;
+                    return data;
+                }
+            }
+            colorsSheetName = 'kolor';
+            return [];
+        }
+
+        async function appendColorRecord(colorName, hexColor, author = currentUser || 'System') {
+            const name = String(colorName || '').trim();
+            const hex = normalizeHexColor(hexColor);
+            if (!name || !hex) return false;
+
+            const timestamp = getPolishTimestamp();
+            let lastError = null;
+            for (const sheetName of getColorsSheetCandidates()) {
+                try {
+                    await appendToSheet(sheetName, [name, hex, author, timestamp]);
+                    colorsSheetName = sheetName;
+                    colorRecords.push({ nazwa: name, hex, autor: author, data: timestamp });
+                    rebuildColorMap();
+                    somaInvalidateCache();
+                    return true;
+                } catch (error) {
+                    lastError = error;
+                    const message = String(error?.message || error || '');
+                    if (!message.toLowerCase().includes('sheet not found')) {
+                        throw error;
+                    }
+                }
+            }
+
+            throw new Error(`Nie znaleziono arkusza kolorów. Sprawdź, czy zakładka w Google Sheets nazywa się "kolor" albo "Kolor". Ostatni błąd: ${lastError?.message || lastError || 'Sheet not found'}`);
+        }
+
+        function getColorRecordForName(colorName) {
+            return colorMap.get(normalizeColorName(colorName)) || null;
+        }
+
+        function collectAdminColorRows() {
+            const rowsByKey = new Map();
+
+            (colorRecords || []).forEach(record => {
+                const name = String(record.nazwa || '').trim();
+                const key = normalizeColorName(name);
+                if (!key) return;
+                rowsByKey.set(key, {
+                    name,
+                    hex: normalizeHexColor(record.hex),
+                    autor: String(record.autor || '').trim(),
+                    data: String(record.data || '').trim(),
+                    source: 'Arkusz Kolory'
+                });
+            });
+
+            (sections || []).forEach(section => {
+                const name = String(section.kolor || '').trim();
+                const key = normalizeColorName(name);
+                if (!key || rowsByKey.has(key)) return;
+                rowsByKey.set(key, {
+                    name,
+                    hex: '',
+                    autor: '',
+                    data: '',
+                    source: 'Wykryty w sekcjach'
+                });
+            });
+
+            return [...rowsByKey.values()].sort((a, b) => a.name.localeCompare(b.name, 'pl', { numeric: true, sensitivity: 'base' }));
+        }
+
+        function syncColorAdminHex(index, source) {
+            const picker = document.getElementById(`admin_color_picker_${index}`);
+            const text = document.getElementById(`admin_color_hex_${index}`);
+            const dot = document.getElementById(`admin_color_dot_${index}`);
+            if (!picker || !text || !dot) return;
+
+            if (source === 'picker') {
+                text.value = normalizeHexColor(picker.value);
+            } else {
+                const hex = normalizeHexColor(text.value);
+                if (hex) picker.value = hex;
+            }
+
+            const activeHex = normalizeHexColor(text.value);
+            dot.style.background = activeHex || 'rgba(255,255,255,0.12)';
+            dot.style.boxShadow = activeHex ? `0 0 14px ${activeHex}66` : 'none';
+        }
+
+        let colorAdminFilterMode = 'all';
+
+        function setColorAdminFilter(mode) {
+            colorAdminFilterMode = ['all', 'with', 'without'].includes(mode) ? mode : 'all';
+            document.querySelectorAll('.colors-admin-filter button').forEach(button => {
+                button.classList.toggle('active', button.dataset.filter === colorAdminFilterMode);
+            });
+            filterColorAdminRows();
+        }
+
+        function filterColorAdminRows(input) {
+            const searchInput = input || document.getElementById('colorsAdminSearch');
+            const query = normalizeColorName(searchInput?.value || '');
+            const rows = document.querySelectorAll('.color-admin-row');
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const haystack = normalizeColorName(row.dataset.search || row.textContent || '');
+                const hasHex = row.dataset.hasHex === 'true';
+                const matchesSearch = !query || haystack.includes(query);
+                const matchesFilter =
+                    colorAdminFilterMode === 'all' ||
+                    (colorAdminFilterMode === 'with' && hasHex) ||
+                    (colorAdminFilterMode === 'without' && !hasHex);
+                const isVisible = matchesSearch && matchesFilter;
+                row.classList.toggle('hidden', !isVisible);
+                if (isVisible) visibleCount++;
+            });
+
+            const counter = document.getElementById('colorsAdminSearchCounter');
+            if (counter) {
+                const suffix = colorAdminFilterMode === 'with'
+                    ? 'z kolorem'
+                    : colorAdminFilterMode === 'without'
+                        ? 'bez koloru'
+                        : 'wszystkie';
+                counter.textContent = query || colorAdminFilterMode !== 'all'
+                    ? `Znaleziono: ${visibleCount} (${suffix})`
+                    : `Wszystkie kolory: ${rows.length}`;
+            }
+
+            const empty = document.getElementById('colorsAdminNoResults');
+            if (empty) empty.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+
+        function showColorsAdminModal() {
+            if (currentUser !== 'Kamil') {
+                alert('Ten panel jest dostępny tylko dla administratora.');
+                return;
+            }
+
+            const rows = collectAdminColorRows();
+            const filledCount = rows.filter(row => normalizeHexColor(row.hex)).length;
+
+            showModal(`
+                <div class="modal-header">Baza kolorów</div>
+                <form class="pattern-form-shell" onsubmit="saveColorsAdmin(event)">
+                    <div class="pattern-form-panel">
+                        <div class="pattern-form-panel-title">Globalne kolory farb</div>
+                        <div class="colors-admin-toolbar">
+                            <div class="colors-admin-summary">
+                                ${filledCount} / ${rows.length} kolorów ma przypisany HEX. Kolor z tej bazy będzie używany automatycznie we wszystkich wzorach o tej samej nazwie.
+                            </div>
+                            <button type="button" class="btn btn-secondary" onclick="loadAllData(true).then(showColorsAdminModal)">Odśwież</button>
+                        </div>
+
+                        <div class="colors-admin-search">
+                            <input type="search" id="colorsAdminSearch" placeholder="Szukaj farby po nazwie albo HEX..." oninput="filterColorAdminRows(this)" autocomplete="off">
+                            <div class="colors-admin-filter">
+                                <button type="button" class="active" data-filter="all" onclick="setColorAdminFilter('all')">Wszystkie</button>
+                                <button type="button" data-filter="with" onclick="setColorAdminFilter('with')">Z kolorem</button>
+                                <button type="button" data-filter="without" onclick="setColorAdminFilter('without')">Bez koloru</button>
+                            </div>
+                            <div class="colors-admin-search-meta">
+                                <small id="colorsAdminSearchCounter">Wszystkie kolory: ${rows.length}</small>
+                            </div>
+                        </div>
+
+                        <div class="colors-admin-list">
+                            ${rows.length ? rows.map((row, index) => {
+                                const hex = normalizeHexColor(row.hex);
+                                const pickerValue = hex || '#f68b3a';
+                                const meta = row.data || row.autor
+                                    ? `${escapeHtml(row.autor || 'brak autora')}<br>${escapeHtml(row.data || '')}`
+                                    : escapeHtml(row.source);
+                                return `
+                                    <div class="color-admin-row" data-has-hex="${hex ? 'true' : 'false'}" data-search="${escapeAttribute(`${row.name} ${hex} ${row.autor || ''} ${row.data || ''} ${row.source || ''}`)}">
+                                        <div class="color-admin-name">
+                                            <span class="color-admin-dot" id="admin_color_dot_${index}" style="${hex ? `background:${hex}; box-shadow:0 0 14px ${hex}66;` : ''}"></span>
+                                            <span>${escapeHtml(row.name)}</span>
+                                        </div>
+                                        <input type="color" id="admin_color_picker_${index}" value="${pickerValue}" oninput="syncColorAdminHex(${index}, 'picker')">
+                                        <input type="text" id="admin_color_hex_${index}" name="hex_${index}" value="${hex}" placeholder="brak HEX" oninput="syncColorAdminHex(${index}, 'text')">
+                                        <div class="color-admin-meta">${meta}</div>
+                                        <input type="hidden" name="name_${index}" value="${escapeAttribute(row.name)}">
+                                        <input type="hidden" name="original_hex_${index}" value="${hex}">
+                                    </div>
+                                `;
+                            }).join('') : '<div class="color-admin-empty">Nie znaleziono jeszcze żadnych kolorów w sekcjach.</div>'}
+                            <div class="color-admin-empty" id="colorsAdminNoResults" style="display: none;">Brak farby pasującej do wyszukiwania.</div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn">Zapisz kolory</button>
+                        <button type="button" class="btn btn-secondary" onclick="closeModal()">Anuluj</button>
+                    </div>
+                </form>
+            `);
+        }
+
+        async function saveColorsAdmin(event) {
+            event.preventDefault();
+            if (currentUser !== 'Kamil') return;
+
+            const formData = new FormData(event.target);
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            const updates = [];
+
+            for (const [key, name] of formData.entries()) {
+                if (!key.startsWith('name_')) continue;
+                const index = key.replace('name_', '');
+                const hex = normalizeHexColor(formData.get(`hex_${index}`));
+                const originalHex = normalizeHexColor(formData.get(`original_hex_${index}`));
+                const colorName = String(name || '').trim();
+                if (!colorName || !hex || hex === originalHex) continue;
+                updates.push({ colorName, hex });
+            }
+
+            if (!updates.length) {
+                showSuccessMessage('Nie ma zmian do zapisania.');
+                closeModal();
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = 'Zapisywanie...';
+
+            try {
+                for (const update of updates) {
+                    await appendColorRecord(update.colorName, update.hex);
+                }
+
+                await appendToSheet('Historia', [
+                    getPolishTimestamp(),
+                    currentUser || 'System',
+                    'Zmieniono bazę kolorów',
+                    `Zaktualizowano ${updates.length} kolorów`
+                ]);
+
+                closeModal();
+                showSuccessMessage(`Zapisano ${updates.length} kolorów w bazie.`);
+                renderView();
+            } catch (error) {
+                alert('Błąd podczas zapisywania kolorów: ' + error.message);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
         function somaSaveCustomInkColor(colorName, hexColor) {
             const name = String(colorName || '').trim();
             const hex = String(hexColor || '').trim();
@@ -4928,7 +5694,11 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             localStorage.setItem('soma_custom_ink_colors', JSON.stringify(customColors));
         }
 
-        function somaCustomInkStyle(colorName) {
+        function somaCustomInkStyle(colorName, overrideHex = '') {
+            const override = normalizeHexColor(overrideHex);
+            if (override) return ` style="background: ${override}; box-shadow: 0 0 18px ${override}55;"`;
+            const globalHex = getGlobalColorHex(colorName);
+            if (globalHex) return ` style="background: ${globalHex}; box-shadow: 0 0 18px ${globalHex}55;"`;
             const name = String(colorName || '').trim().toLowerCase();
             const customColor = somaLoadCustomInkColors()[name];
             if (!customColor) return '';
@@ -4984,7 +5754,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
                         <div>
                             <span class="section-label-pro">Kolor</span>
                             <span class="section-value-pro">
-                                <span class="ink-dot-pro ${inkClass}"${somaCustomInkStyle(section.kolor)}></span>
+                                <span class="ink-dot-pro ${inkClass}"${somaCustomInkStyle(section.kolor, section.kolor_hex_override)}></span>
                                 <span>${escapeHtml(section.kolor) || '—'}</span>
                             </span>
                         </div>
@@ -5239,11 +6009,46 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             renderView();
         };
 
+        function handleColorInput(input) {
+            const nameAttr = input.getAttribute('name'); // e.g. "kolor_1"
+            if (!nameAttr) return;
+            const sectionNumber = nameAttr.split('_')[1];
+            const rawColorName = input.value.trim();
+            const colorName = rawColorName.toLowerCase();
+            if (!colorName) {
+                updatePatternPresetActive(sectionNumber);
+                updatePatternColorStatus(sectionNumber);
+                return;
+            }
+
+            const STANDARD_COLORS = {
+                'cyan': '#00d8ff',
+                'magenta': '#ff3fb4',
+                'yellow': '#ffd84d',
+                'black': '#000000'
+            };
+
+            const savedColors = somaLoadCustomInkColors();
+            const hexColor = getGlobalColorHex(colorName) || savedColors[colorName] || STANDARD_COLORS[colorName];
+            if (hexColor) {
+                const colorInput = document.getElementById(`custom_color_${sectionNumber}`);
+                if (colorInput) {
+                    colorInput.value = hexColor;
+                    colorInput.dataset.userPicked = 'false';
+                    syncPatternColorSwatch(sectionNumber);
+                }
+            }
+            updatePatternPresetActive(sectionNumber);
+            updatePatternColorStatus(sectionNumber);
+        }
+
         function setPatternSectionColor(sectionNumber, color) {
             const input = document.querySelector(`[name="kolor_${sectionNumber}"]`);
             if (input) {
                 input.value = color;
                 input.focus();
+                handleColorInput(input);
+                updatePatternPresetActive(sectionNumber);
             }
         }
 
@@ -5254,7 +6059,149 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             if (input) {
                 input.value = value;
                 input.focus();
+                updatePatternPresetActive(sectionNumber);
             }
+        }
+
+        function normalizePresetValue(value) {
+            return String(value || '').trim().toLowerCase();
+        }
+
+        function updatePatternPresetActive(sectionNumber) {
+            const colorInput = document.querySelector(`[name="kolor_${sectionNumber}"]`);
+            const aniloxInput = document.querySelector(`[name="anilox_${sectionNumber}"]`);
+            const colorValue = normalizePresetValue(colorInput?.value);
+            const aniloxValue = normalizePresetValue(aniloxInput?.value);
+
+            document.querySelectorAll(`.mini-preset-btn[data-section="${sectionNumber}"][data-kind="color"]`).forEach(button => {
+                button.classList.toggle('active', colorValue !== '' && normalizePresetValue(button.dataset.value) === colorValue);
+            });
+
+            document.querySelectorAll(`.mini-preset-btn[data-section="${sectionNumber}"][data-kind="anilox"]`).forEach(button => {
+                button.classList.toggle('active', aniloxValue !== '' && normalizePresetValue(button.dataset.value) === aniloxValue);
+            });
+        }
+
+        function getPatternColorStatus(sectionNumber) {
+            const colorInput = document.querySelector(`[name="kolor_${sectionNumber}"]`);
+            const picker = document.getElementById(`custom_color_${sectionNumber}`);
+            const colorName = colorInput?.value?.trim() || '';
+            const pickerHex = normalizeHexColor(picker?.value || '');
+            const globalHex = getGlobalColorHex(colorName);
+            const hasGlobalName = hasGlobalColorName(colorName);
+            const userPicked = picker?.dataset.userPicked === 'true';
+            const originalColor = normalizeColorName(picker?.dataset.originalColor || '');
+            const originalOverride = normalizeHexColor(picker?.dataset.originalOverride || '');
+
+            if (!colorName) {
+                return { label: 'brak farby', className: 'missing' };
+            }
+
+            if (userPicked) {
+                if (!globalHex) {
+                    return { label: 'zapisze do bazy', className: 'new-global' };
+                }
+                if (pickerHex && pickerHex.toLowerCase() !== globalHex.toLowerCase()) {
+                    return { label: 'override', className: 'override' };
+                }
+                return { label: 'z bazy', className: 'from-db' };
+            }
+
+            if (originalOverride && normalizeColorName(colorName) === originalColor) {
+                return { label: 'override', className: 'override' };
+            }
+
+            if (globalHex) {
+                return { label: 'z bazy', className: 'from-db' };
+            }
+
+            if (hasGlobalName) {
+                return { label: 'brak HEX', className: 'missing' };
+            }
+
+            return { label: 'nowy kolor', className: 'missing' };
+        }
+
+        function updatePatternColorStatus(sectionNumber) {
+            const status = document.getElementById(`color_status_${sectionNumber}`);
+            if (!status) return;
+            const state = getPatternColorStatus(sectionNumber);
+            status.textContent = state.label;
+            status.className = `mini-color-status ${state.className}`;
+        }
+
+        function syncPatternColorSwatch(sectionNumber) {
+            const picker = document.getElementById(`custom_color_${sectionNumber}`);
+            const control = document.getElementById(`custom_color_control_${sectionNumber}`);
+            const hex = normalizeHexColor(picker?.value || '');
+            if (control && hex) control.style.setProperty('--picked-color', hex);
+        }
+
+        function updateAllPatternPresetActive() {
+            for (let i = 1; i <= 10; i++) {
+                updatePatternPresetActive(i);
+                syncPatternColorSwatch(i);
+                updatePatternColorStatus(i);
+            }
+        }
+
+        function getAvailableAniloxPresets() {
+            const fromSheet = (aniloxy || []).map(item => String(item || '').trim()).filter(Boolean);
+            return [...new Set(fromSheet)].sort((a, b) => a.localeCompare(b, 'pl', { numeric: true, sensitivity: 'base' }));
+        }
+
+        function getSectionHexDecision(formData, sectionNumber) {
+            const kolor = formData.get(`kolor_${sectionNumber}`)?.trim() || '';
+            const colorPicker = document.getElementById(`custom_color_${sectionNumber}`);
+            const pickerHex = normalizeHexColor(colorPicker?.value || '');
+            const userPicked = colorPicker?.dataset.userPicked === 'true';
+            const originalColor = normalizeColorName(colorPicker?.dataset.originalColor || '');
+            const originalOverride = normalizeHexColor(colorPicker?.dataset.originalOverride || '');
+            const globalHex = getGlobalColorHex(kolor);
+            let overrideHex = '';
+            let globalHexToSave = '';
+
+            if (!kolor || !pickerHex) {
+                return { kolor, overrideHex, globalHexToSave };
+            }
+
+            if (userPicked) {
+                if (!globalHex) {
+                    globalHexToSave = pickerHex;
+                } else if (pickerHex.toLowerCase() !== globalHex.toLowerCase()) {
+                    overrideHex = pickerHex;
+                }
+            } else if (originalOverride && normalizeColorName(kolor) === originalColor) {
+                overrideHex = originalOverride;
+            }
+
+            return { kolor, overrideHex, globalHexToSave };
+        }
+
+        async function ensureGlobalColorsFromForm(formData) {
+            const savedNames = new Set();
+            for (let i = 1; i <= 10; i++) {
+                const decision = getSectionHexDecision(formData, i);
+                const key = normalizeColorName(decision.kolor);
+                if (!key || !decision.globalHexToSave || savedNames.has(key)) continue;
+                await appendColorRecord(decision.kolor, decision.globalHexToSave);
+                savedNames.add(key);
+            }
+        }
+
+        function buildSectionsDataFromForm(formData, patternId) {
+            const rows = [];
+            for (let i = 1; i <= 10; i++) {
+                const decision = getSectionHexDecision(formData, i);
+                rows.push([
+                    patternId,
+                    i,
+                    decision.kolor,
+                    formData.get(`anilox_${i}`)?.trim() || '',
+                    decision.overrideHex
+                ]);
+            }
+            return rows;
         }
 
         function setPatternSectionCustomColor(sectionNumber, hexColor) {
@@ -5270,21 +6217,24 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
 
             somaSaveCustomInkColor(colorName, hexColor);
             input.focus();
-            showSuccessMessage(`Kolor farby "${colorName}" zapisany.`);
+            updatePatternColorStatus(sectionNumber);
+            showSuccessMessage(`Kolor farby "${colorName}" ustawiony.`);
         }
 
         function applyPatternSectionCustomColor(sectionNumber) {
             const colorInput = document.getElementById(`custom_color_${sectionNumber}`);
             if (!colorInput) return;
+            colorInput.dataset.userPicked = 'true';
+            syncPatternColorSwatch(sectionNumber);
             setPatternSectionCustomColor(sectionNumber, colorInput.value);
         }
 
         function buildPatternSectionRows(existingSections = [], options = {}) {
             const colorListId = options.colorListId || 'colors-list';
             const aniloxListId = options.aniloxListId || 'anilox-list';
-            const allAnilox = [...new Set(aniloxy.filter(Boolean))].sort();
+            const allAnilox = getAvailableAniloxPresets();
             const aniloxButtons = sectionNumber => allAnilox.map(item => `
-                <button class="mini-preset-btn" type="button" data-section="${sectionNumber}" data-value="${escapeHtml(item)}" onclick="setPatternSectionAniloxFromButton(this)">
+                <button class="mini-preset-btn" type="button" data-section="${sectionNumber}" data-kind="anilox" data-value="${escapeHtml(item)}" onclick="setPatternSectionAniloxFromButton(this)">
                     ${escapeHtml(item)}
                 </button>
             `).join('');
@@ -5292,6 +6242,18 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             return Array.from({ length: 10 }, (_, index) => {
                 const sectionNumber = index + 1;
                 const section = existingSections.find(item => Number(item.nr_sekcji) === sectionNumber) || { kolor: '', anilox: '' };
+                
+                // Wyznacz początkowy kolor dla pickera
+                const name = String(section.kolor || '').trim().toLowerCase();
+                const STANDARD_COLORS = {
+                    'cyan': '#00d8ff',
+                    'magenta': '#ff3fb4',
+                    'yellow': '#ffd84d',
+                    'black': '#000000'
+                };
+                const savedColors = somaLoadCustomInkColors();
+                const initialColor = normalizeHexColor(section.kolor_hex_override || '') || getGlobalColorHex(name) || savedColors[name] || STANDARD_COLORS[name] || '#f68b3a';
+
                 return `
                     <tr>
                         <td class="section-number-cell">${sectionNumber}</td>
@@ -5302,16 +6264,17 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
                                        name="kolor_${sectionNumber}"
                                        placeholder="np. Yellow"
                                        autocomplete="off"
-                                       value="${escapeHtml(section.kolor || '')}">
+                                       value="${escapeHtml(section.kolor || '')}"
+                                       oninput="handleColorInput(this)">
                                 <div class="mini-preset-strip">
-                                    <button class="mini-preset-btn cyan" type="button" onclick="setPatternSectionColor(${sectionNumber}, 'Cyan')">C</button>
-                                    <button class="mini-preset-btn magenta" type="button" onclick="setPatternSectionColor(${sectionNumber}, 'Magenta')">M</button>
-                                    <button class="mini-preset-btn yellow" type="button" onclick="setPatternSectionColor(${sectionNumber}, 'Yellow')">Y</button>
-                                    <button class="mini-preset-btn black" type="button" onclick="setPatternSectionColor(${sectionNumber}, 'Black')">K</button>
-                                    <span class="mini-color-control" title="Wybierz własny kolor farby i zatwierdź">
-                                        <input class="mini-color-input" id="custom_color_${sectionNumber}" type="color" value="#f68b3a">
-                                        <button class="mini-preset-btn mini-color-apply" type="button" onclick="applyPatternSectionCustomColor(${sectionNumber})">✓</button>
+                                    <button class="mini-preset-btn cyan" type="button" data-section="${sectionNumber}" data-kind="color" data-value="Cyan" onclick="setPatternSectionColor(${sectionNumber}, 'Cyan')">C</button>
+                                    <button class="mini-preset-btn magenta" type="button" data-section="${sectionNumber}" data-kind="color" data-value="Magenta" onclick="setPatternSectionColor(${sectionNumber}, 'Magenta')">M</button>
+                                    <button class="mini-preset-btn yellow" type="button" data-section="${sectionNumber}" data-kind="color" data-value="Yellow" onclick="setPatternSectionColor(${sectionNumber}, 'Yellow')">Y</button>
+                                    <button class="mini-preset-btn black" type="button" data-section="${sectionNumber}" data-kind="color" data-value="Black" onclick="setPatternSectionColor(${sectionNumber}, 'Black')">K</button>
+                                    <span class="mini-color-control" id="custom_color_control_${sectionNumber}" title="Wybierz własny kolor farby" style="--picked-color: ${initialColor};">
+                                        <input class="mini-color-input" id="custom_color_${sectionNumber}" type="color" value="${initialColor}" data-user-picked="false" data-original-color="${escapeHtml(section.kolor || '')}" data-original-override="${escapeHtml(section.kolor_hex_override || '')}" onchange="applyPatternSectionCustomColor(${sectionNumber})">
                                     </span>
+                                    <span class="mini-color-status" id="color_status_${sectionNumber}">sprawdzam</span>
                                 </div>
                             </div>
                         </td>
@@ -5322,8 +6285,9 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
                                        name="anilox_${sectionNumber}"
                                        placeholder="np. 280/5.5"
                                        autocomplete="off"
-                                       value="${escapeHtml(section.anilox || '')}">
-                                <div class="mini-preset-strip">
+                                       value="${escapeHtml(section.anilox || '')}"
+                                       oninput="updatePatternPresetActive(${sectionNumber})">
+                                <div class="mini-preset-strip anilox-preset-strip">
                                     ${aniloxButtons(sectionNumber)}
                                 </div>
                             </div>
@@ -5353,7 +6317,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             }
 
             const usedColors = [...new Set(sections.map(section => section.kolor).filter(Boolean))].sort();
-            const allAnilox = [...new Set(aniloxy.filter(Boolean))].sort();
+            const allAnilox = getAvailableAniloxPresets();
             const colorOptions = usedColors.map(color => `<option value="${escapeHtml(color)}">`).join('');
             const aniloxOptions = allAnilox.map(item => `<option value="${escapeHtml(item)}">`).join('');
             const aniloxButtons = sectionNumber => allAnilox.map(item => `
@@ -5369,14 +6333,14 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
                         <div class="pattern-form-panel-title">Dane wzoru</div>
                         <div class="pattern-meta-grid">
                             <div class="form-group">
-                                <label>Numer wzoru z karty produkcyjnej *</label>
+                                <label>Numer wzoru z karty produkcyjnej <span class="required-asterisk">*</span></label>
                                 <input type="text" name="numer" required placeholder="np. 186">
                                 <small class="field-help">
                                     Jeśli na karcie masz zapis typu <strong>26/186</strong>, wpisz tutaj tylko drugą część, czyli <strong>186</strong>. Pierwsza liczba to numer klienta.
                                 </small>
                             </div>
                             <div class="form-group">
-                                <label>Nazwa wzoru *</label>
+                                <label>Nazwa wzoru <span class="required-asterisk">*</span></label>
                                 <input type="text" name="nazwa" required placeholder="np. Diamant cukier biały 1kg">
                             </div>
                         </div>
@@ -5423,6 +6387,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
                     </div>
                 </form>
             `);
+            requestAnimationFrame(updateAllPatternPresetActive);
         };
 
         showEditPatternModal = function() {
@@ -5433,7 +6398,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
 
             const patternSections = somaGetPatternSections(currentPattern.id);
             const usedColors = [...new Set(sections.map(section => section.kolor).filter(Boolean))].sort();
-            const allAnilox = [...new Set(aniloxy.filter(Boolean))].sort();
+            const allAnilox = getAvailableAniloxPresets();
             const colorOptions = usedColors.map(color => `<option value="${escapeHtml(color)}">`).join('');
             const aniloxOptions = allAnilox.map(item => `<option value="${escapeHtml(item)}">`).join('');
             const googleSheetsButton = currentUser === 'Kamil'
@@ -5489,6 +6454,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
                     </div>
                 </form>
             `);
+            requestAnimationFrame(updateAllPatternPresetActive);
         };
 
         addPattern = async function(event) {
@@ -5523,15 +6489,8 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
                 await appendToSheet('Wzory', [patternId, numer, nazwa, currentClient.id, '', '']);
 
                 setAddPatternSaveStep('sections');
-                const sectionsData = [];
-                for (let i = 1; i <= 10; i++) {
-                    sectionsData.push([
-                        patternId,
-                        i,
-                        formData.get(`kolor_${i}`)?.trim() || '',
-                        formData.get(`anilox_${i}`)?.trim() || ''
-                    ]);
-                }
+                await ensureGlobalColorsFromForm(formData);
+                const sectionsData = buildSectionsDataFromForm(formData, patternId);
                 await batchAppendToSheet('Sekcje', sectionsData);
 
                 setAddPatternSaveStep('history');
