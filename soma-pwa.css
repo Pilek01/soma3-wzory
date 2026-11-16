@@ -1,0 +1,23 @@
+.soma-app-release {
+    margin: 1rem auto;
+    text-align: center;
+    font-size: .85rem;
+    color: var(--text-secondary, #aebed1);
+}
+
+.soma-app-update:not([hidden]) {
+    position: fixed;
+    z-index: 10010;
+    inset: auto 12px max(12px, env(safe-area-inset-bottom)) auto;
+    width: min(360px, calc(100% - 24px));
+    padding: 12px;
+    color: var(--text-primary, #f6f8fb);
+    background: var(--bg-secondary, #101d2b);
+    border: 1px solid var(--accent, #ff7a3d);
+    border-radius: 8px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
+}
+
+.soma-app-update p { margin: 0 0 8px; }
+.soma-app-update-actions { display: flex; gap: 8px; }
+.soma-app-update-actions .btn { flex: 1; min-width: 0; min-height: 44px; white-space: normal; }

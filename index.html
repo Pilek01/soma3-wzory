@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENTREX SOMA 3 - Wzory</title>
+    <meta name="soma-release" content="2.0.4 2026-11-16">
     <link rel="manifest" href="wzory.webmanifest">
     <link rel="apple-touch-icon" href="wzory-icon-192.png">
+    <link rel="stylesheet" href="./soma-pwa.css">
     <style>
     * {
         margin: 0;
@@ -2894,7 +2896,7 @@
         <div class="header-content">
             <div class="logo-section">
                 <div class="logo" onclick="showClients()" title="Powrót do strony głównej">
-                   <img src="https://pilek01.github.io/soma3-wzory/logo.png" alt="SENTREX Logo" class="logo-img">
+                   <img src="./logo.png" alt="SENTREX Logo" class="logo-img">
                 </div>
                 <div class="title" onclick="showClients()">SOMA 3 - Wzory</div>
             </div>
@@ -2927,6 +2929,8 @@
         </div>
     </div>
 
+    <footer id="wzoryReleaseFooter" class="app-version"></footer>
+
     <div id="loginScreen" class="login-screen">
         <h1 class="login-title">
             <span class="login-title-main">SOMA 3</span>
@@ -2958,7 +2962,9 @@
     <script>
         const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwS21_bzM4vzYQ6UG2znS2LRk9qIrigU5pCzs-Hd-tNpFMQhzNuFdXM-K6HR6MUBEQ/exec';
         const SHEET_ID = '1fuZNtN2mIgGg-DrXg_QiflrikCcceiAqJx4QdRVP8K4';
-        const APP_VERSION = '2.0.3';
+        const [APP_VERSION, APP_RELEASE_DATE] = document.querySelector('meta[name="soma-release"]').content.split(' ');
+        const APP_RELEASE_LABEL = 'v' + APP_VERSION + ' · ' + APP_RELEASE_DATE.split('-').reverse().join('-');
+        document.getElementById('wzoryReleaseFooter').textContent = APP_RELEASE_LABEL;
         const ADMIN_PASSWORD = 'admin123';
         const SESSION_DURATION = 60 * 60 * 1000; // 1 godzina w milisekundach
         const CACHE_KEY = 'soma3_cache_v2';
@@ -3076,7 +3082,7 @@
     }
     
     // Dodaj wersję pod kartą gościa ⬅️ TUTAJ!
-    html += `<div class="app-version">v${APP_VERSION}</div>`;
+    html += `<div class="app-version">${APP_RELEASE_LABEL}</div>`;
     
     usersGrid.innerHTML = html;
     loginScreen.style.display = 'flex';
@@ -5841,7 +5847,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
 
             html += '</div>';
 
-            html += `<div class="app-version">v${APP_VERSION}</div>`;
+            html += `<div class="app-version">${APP_RELEASE_LABEL}</div>`;
             usersGrid.style.display = 'block';
             usersGrid.innerHTML = html;
             loginScreen.style.display = 'flex';
@@ -7293,5 +7299,6 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
         // Inicjalizacja
         initApp();
     </script>
+    <script src="./soma-pwa-client.js" data-worker-path="./wzory-sw.js"></script>
 </body>
 </html>
