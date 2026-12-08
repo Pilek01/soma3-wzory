@@ -113,6 +113,17 @@
         white-space: normal;
     }
 
+    #addPatternForm > .wzory-mobile-actions {
+        position: static;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
     #editPatternForm .pattern-meta-grid {
         grid-template-columns: minmax(76px, 0.5fr) minmax(0, 1.5fr);
         gap: 0.6rem;

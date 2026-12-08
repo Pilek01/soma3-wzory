@@ -169,7 +169,22 @@
             if (toggle) {
                 const row = toggle.closest('tr.wzory-mobile-section-row');
                 const expand = row && !row.classList.contains('is-open');
-                if (row) setExpanded(table, row, expand);
+                if (row) {
+                    const scroller = table.closest('.modal-content');
+                    const beforeTop = toggle.getBoundingClientRect().top;
+                    setExpanded(table, row, expand);
+                    if (scroller) {
+                        window.requestAnimationFrame(() => {
+                            if (!toggle.isConnected) return;
+                            const bounds = scroller.getBoundingClientRect();
+                            const rect = toggle.getBoundingClientRect();
+                            const visibleTop = Math.max(0, bounds.top) + 8;
+                            const visibleBottom = Math.min(window.innerHeight, bounds.bottom) - rect.height - 8;
+                            const targetTop = Math.max(visibleTop, Math.min(beforeTop, visibleBottom));
+                            scroller.scrollTop += rect.top - targetTop;
+                        });
+                    }
+                }
                 return;
             }
 

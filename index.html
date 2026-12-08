@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENTREX SOMA 3 - Wzory</title>
-    <meta name="soma-release" content="2.1.0 2026-12-08">
+    <meta name="soma-release" content="2.1.1 2026-12-08">
     <meta name="theme-color" content="#101d2b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SOMA Wzory">
@@ -6709,11 +6709,20 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             updatePatternColorStatus(sectionNumber);
         }
 
+        function handlePatternPresetFocus(input) {
+            if (window.WzoryMobileForms?.matchesMobile()) {
+                const active = document.activeElement;
+                if (active && /^(INPUT|TEXTAREA)$/.test(active.tagName)) active.blur();
+            } else {
+                input.focus();
+            }
+        }
+
         function setPatternSectionColor(sectionNumber, color) {
             const input = document.querySelector(`[name="kolor_${sectionNumber}"]`);
             if (input) {
                 input.value = color;
-                input.focus();
+                handlePatternPresetFocus(input);
                 handleColorInput(input);
                 updatePatternPresetActive(sectionNumber);
             }
@@ -6725,7 +6734,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             const input = document.querySelector(`[name="anilox_${sectionNumber}"]`);
             if (input) {
                 input.value = value;
-                input.focus();
+                handlePatternPresetFocus(input);
                 updatePatternPresetActive(sectionNumber);
             }
         }
@@ -6883,7 +6892,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             }
 
             somaSaveCustomInkColor(colorName, hexColor);
-            input.focus();
+            handlePatternPresetFocus(input);
             updatePatternColorStatus(sectionNumber);
             showSuccessMessage(`Kolor farby "${colorName}" ustawiony.`);
         }
