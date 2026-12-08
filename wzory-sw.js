@@ -2,8 +2,8 @@ importScripts('./soma-pwa-worker.js');
 
 installSomaAppWorker({
     name: 'wzory',
-    generation: '2',
-    sourceFile: 'wzory3.html',
+    generation: '3',
+    sourceFile: 'index.html',
     markers: ['id="loginScreen"', 'id="searchInput"'],
     assets: [
         'wzory.webmanifest',
@@ -11,6 +11,7 @@ installSomaAppWorker({
         'wzory-icon-512.png',
         'logo.png',
         'wzory-mobile.js',
+        'wzory-cloud-data.js',
         'wzory-mobile.css',
         'wzory-mobile-forms.js',
         'wzory-mobile-forms.css',

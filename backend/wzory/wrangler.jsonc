@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "soma3-wzory-api",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "soma3-wzory",
+      "database_id": "f3e877e6-d274-4b58-ba48-8fec1d575ad3"
+    }
+  ],
+  "vars": {
+    "CORS_ORIGINS": "https://pilek01.github.io,http://localhost:8000,http://127.0.0.1:8000"
+  }
+}

@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENTREX SOMA 3 - Wzory</title>
-    <meta name="soma-release" content="2.1.1 2026-12-08">
+    <meta name="soma-release" content="3.0.0 2026-12-08">
+    <meta name="wzory-api" content="https://soma3-wzory-api.pileksoftware.workers.dev">
     <meta name="theme-color" content="#101d2b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="SOMA Wzory">
@@ -2972,10 +2973,9 @@
         const [APP_VERSION, APP_RELEASE_DATE] = document.querySelector('meta[name="soma-release"]').content.split(' ');
         const APP_RELEASE_LABEL = 'v' + APP_VERSION + ' · ' + APP_RELEASE_DATE.split('-').reverse().join('-');
         document.getElementById('wzoryReleaseFooter').textContent = APP_RELEASE_LABEL;
-        const ADMIN_PASSWORD = 'admin123';
         const SESSION_DURATION = 60 * 60 * 1000; // 1 godzina w milisekundach
-        const CACHE_KEY = 'soma3_cache_v2';
-        const CACHE_TIMESTAMP_KEY = 'soma3_cache_timestamp';
+        const CACHE_KEY = 'soma3_cache_d1_v1';
+        const CACHE_TIMESTAMP_KEY = 'soma3_cache_d1_timestamp';
         const CACHE_MAX_AGE = 72 * 60 * 60 * 1000; // 72h (3 dni)
 
 
@@ -4754,17 +4754,7 @@ await batchAppendToSheet('Sekcje', sectionsData);
         alert('❌ Konto gościa nie ma uprawnień do usuwania wzorów.');
         return;
     }
-            const password = prompt('🔒 Wprowadź hasło admina:');
-            if (password !== ADMIN_PASSWORD) {
-                alert('❌ Nieprawidłowe hasło!');
-                return;
-            }
-
-            if (!confirm(`Czy na pewno chcesz usunąć wzór "${currentPattern.nazwa}"?\n\nTa operacja jest nieodwracalna!`)) {
-                return;
-            }
-
-            alert('⚠️ Usuwanie wymaga dodatkowych uprawnień API.\n\nMożesz usunąć wzór ręcznie w Google Sheets:\n1. Otwórz arkusz\n2. Usuń wiersz z wzoru w zakładce "Wzory"\n3. Usuń powiązane sekcje w zakładce "Sekcje"');
+            alert('Usuwanie wzorów wymaga pomocy administratora. Główna baza znajduje się teraz w Cloudflare. Usunięcie wiersza w Google Sheets zmieni tylko kopię w arkuszu.');
         }
 
 
@@ -4892,6 +4882,10 @@ function getVersionDate(patternId) {
     );
     
     if (!historyEntry) return 'Nieznana';
+
+    if (/^\d{2}\.\d{2}\.\d{4}(?:,|\s)/.test(String(historyEntry.data))) {
+        return historyEntry.data;
+    }
     
     // Jeśli data jest w formacie ISO, konwertuj na polski
     try {
@@ -6007,6 +6001,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
         }
 
         function somaPatternCommentDate(value) {
+            if (/^\d{2}\.\d{2}\.\d{4}(?:,|\s)/.test(String(value))) return value;
             try {
                 const parsedDate = new Date(value);
                 if (!isNaN(parsedDate.getTime())) {
@@ -7320,9 +7315,9 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
             }
         };
 
-        // Inicjalizacja
-        initApp();
+        // Inicjalizację uruchamia klient bazy Cloudflare po podłączeniu API.
     </script>
+    <script src="./wzory-cloud-data.js"></script>
     <script type="module" src="./wzory-install.js"></script>
     <script src="./soma-pwa-client.js" data-worker-path="./wzory-sw.js"></script>
 </body>
