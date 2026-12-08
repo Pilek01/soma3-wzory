@@ -4,10 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENTREX SOMA 3 - Wzory</title>
-    <meta name="soma-release" content="2.0.4 2026-11-16">
+    <meta name="soma-release" content="2.1.0 2026-12-08">
+    <meta name="theme-color" content="#101d2b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SOMA Wzory">
     <link rel="manifest" href="wzory.webmanifest">
     <link rel="apple-touch-icon" href="wzory-icon-192.png">
     <link rel="stylesheet" href="./soma-pwa.css">
+    <link rel="stylesheet" href="./wzory-mobile.css">
+    <link rel="stylesheet" href="./wzory-mobile-forms.css">
     <style>
     * {
         margin: 0;
@@ -2959,6 +2964,8 @@
         <span id="syncText">Synchronizacja...</span>
     </div>
 
+    <script src="./wzory-mobile-forms.js"></script>
+    <script src="./wzory-mobile.js"></script>
     <script>
         const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwS21_bzM4vzYQ6UG2znS2LRk9qIrigU5pCzs-Hd-tNpFMQhzNuFdXM-K6HR6MUBEQ/exec';
         const SHEET_ID = '1fuZNtN2mIgGg-DrXg_QiflrikCcceiAqJx4QdRVP8K4';
@@ -3885,12 +3892,19 @@ patterns = Object.values(patternGroups);
 
         // Modalne
         function showModal(content) {
+            if (window.WzoryMobile && !WzoryMobile.canCloseModal()) return;
             document.getElementById('modalContent').innerHTML = content;
             document.getElementById('modal').classList.add('active');
+            if (window.WzoryMobile) {
+                WzoryMobile.trackModal(document.getElementById('modalContent'));
+                document.body.classList.add('wzory-modal-open');
+            }
         }
 
-        function closeModal() {
+        function closeModal(saved = false) {
+            if (!saved && window.WzoryMobile && !WzoryMobile.canCloseModal()) return;
             document.getElementById('modal').classList.remove('active');
+            if (window.WzoryMobile) WzoryMobile.modalClosed();
         }
 
 function showPasswordModal(userName, user) {
@@ -4025,7 +4039,7 @@ function closeModalAndReload() {
                     `${name} (${num})`
                 ]);
 
-                closeModal();
+                closeModal(true);
                 showSuccessMessage('Klient dodany pomyślnie!');
                 await loadAllData();
             } catch (error) {
@@ -4193,7 +4207,7 @@ await batchAppendToSheet('Sekcje', sectionsData);
                     ]);
                 }
 
-                closeModal();
+                closeModal(true);
                 showSuccessMessage('Wzór dodany pomyślnie!');
                 await loadAllData();
                 showPatterns(currentClient.id);
@@ -4367,7 +4381,7 @@ if (oldComments.length > 0) {
 `${nazwa} (${numer}) - stara: ${currentPattern.id}, nowa: ${newPatternId}. Skopiowano ${oldComments.length} uwag(i).`
         ]);
 
-        closeModal();
+        closeModal(true);
         showSuccessMessage('Wzór został zaktualizowany! Odświeżanie...');
         
         // NOWY KOD - czekaj 2 sekundy aby Google Sheets zapisał dane
@@ -4454,7 +4468,7 @@ if (oldComments.length > 0) {
             `Wzór: ${currentPattern.nazwa}`
         ]);
 
-        closeModal();
+        closeModal(true);
         showSuccessMessage('Uwaga dodana!');
         await loadAllData();
     } catch (error) {
@@ -4721,7 +4735,7 @@ await batchAppendToSheet('Sekcje', sectionsData);
                     `${nazwa} (${numer}) dla ${currentClient.nazwa}`
                 ]);
 
-                closeModal();
+                closeModal(true);
                 showSuccessMessage('Wzór został skopiowany i zapisany!');
                 await loadAllData();
                 
@@ -6327,7 +6341,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
                     `Zaktualizowano ${updates.length} kolorów`
                 ]);
 
-                closeModal();
+                closeModal(true);
                 showSuccessMessage(`Zapisano ${updates.length} kolorów w bazie.`);
                 renderView();
             } catch (error) {
@@ -6612,6 +6626,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
                     </div>
                 </div>
             `;
+            if (window.WzoryMobile) WzoryMobile.enhanceDetail(content);
         }
 
         viewOldVersion = function(versionId) {
@@ -7173,7 +7188,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
                 }
 
                 setAddPatternSaveStep('refresh');
-                closeModal();
+                closeModal(true);
                 showSuccessMessage('Wzór dodany pomyślnie!');
                 await loadAllData(true);
                 showPatterns(currentClient.id);
@@ -7284,7 +7299,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
                     rawNum !== num ? `${name} (${num}) - wpis z formularza: ${rawNum}` : `${name} (${num})`
                 ]);
 
-                closeModal();
+                closeModal(true);
                 showSuccessMessage(rawNum !== num
                     ? `Klient dodany. Zapisano numer ${num} zamiast ${rawNum}.`
                     : 'Klient dodany pomyślnie!');
@@ -7299,6 +7314,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
         // Inicjalizacja
         initApp();
     </script>
+    <script type="module" src="./wzory-install.js"></script>
     <script src="./soma-pwa-client.js" data-worker-path="./wzory-sw.js"></script>
 </body>
 </html>

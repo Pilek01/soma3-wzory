@@ -16,29 +16,69 @@
     document.body.append(notice);
 
     const [reload, dismiss] = notice.querySelectorAll('button');
-    reload.addEventListener('click', () => location.reload());
+    const status = notice.querySelector('[role="status"]');
+    reload.addEventListener('click', async () => {
+        reload.disabled = true;
+        try {
+            if (typeof window.somaBeforeAppReload === 'function') {
+                const canReload = await window.somaBeforeAppReload();
+                if (canReload !== true) {
+                    status.textContent = 'Zapisz zmiany i spróbuj ponownie wczytać aplikację.';
+                    return;
+                }
+            }
+            location.reload();
+        } catch (error) {
+            status.textContent = 'Nie udało się bezpiecznie wczytać aktualizacji. Spróbuj ponownie.';
+            console.warn('Nie udało się przygotować aplikacji do aktualizacji.', error);
+        } finally {
+            reload.disabled = false;
+        }
+    });
     dismiss.addEventListener('click', () => { notice.hidden = true; });
 
-    const mobile = matchMedia('(max-width: 700px), (max-width: 899px) and (pointer: coarse)');
-    const standalone = matchMedia('(display-mode: standalone)');
+    const mediaQuery = query => typeof window.matchMedia === 'function' ? window.matchMedia(query) : { matches: false };
+    const mobile = mediaQuery('(max-width: 700px), (max-width: 899px) and (pointer: coarse)');
+    const standalone = mediaQuery('(display-mode: standalone)');
     const worker = navigator.serviceWorker;
-    const requestUpdate = () => {
-        if (document.visibilityState === 'visible') {
-            worker.controller?.postMessage({ type: 'CHECK_SOMA_APP_UPDATE' });
+    const UPDATE_CHECK_INTERVAL = 5 * 60 * 1000;
+    let registration;
+    let lastRegistrationUpdate = 0;
+
+    const requestPageUpdate = () => {
+        if (document.visibilityState === 'visible' && worker.controller) {
+            worker.controller.postMessage({ type: 'CHECK_SOMA_APP_UPDATE' });
         }
     };
 
+    const checkForUpdates = () => {
+        if (document.visibilityState !== 'visible') return;
+
+        requestPageUpdate();
+        if (!registration || typeof registration.update !== 'function') return;
+
+        const now = Date.now();
+        if (now - lastRegistrationUpdate < UPDATE_CHECK_INTERVAL) return;
+        lastRegistrationUpdate = now;
+        registration.update().catch(error => {
+            console.warn('Nie udało się sprawdzić aktualizacji aplikacji.', error);
+        });
+    };
+
     worker.addEventListener('message', event => {
-        if (event.data?.type === 'SOMA_APP_UPDATE_READY' && (standalone.matches || mobile.matches)) {
+        if (event.data?.type === 'SOMA_APP_UPDATE_READY' && (standalone.matches || navigator.standalone === true || mobile.matches)) {
             notice.hidden = false;
         }
     });
-    worker.addEventListener('controllerchange', requestUpdate);
-    document.addEventListener('visibilitychange', requestUpdate);
-    window.addEventListener('online', requestUpdate);
-    requestUpdate();
+    worker.addEventListener('controllerchange', requestPageUpdate);
+    document.addEventListener('visibilitychange', checkForUpdates);
+    window.addEventListener('pageshow', checkForUpdates);
+    window.addEventListener('online', checkForUpdates);
 
-    worker.register(workerPath, { updateViaCache: 'none' }).catch(error => {
+    worker.register(workerPath, { updateViaCache: 'none' }).then(result => {
+        registration = result;
+        checkForUpdates();
+    }).catch(error => {
         console.warn('Nie udało się włączyć aktualizacji aplikacji.', error);
     });
 })();

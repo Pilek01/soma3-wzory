@@ -6,11 +6,31 @@ function installSomaAppWorker({ name, generation, sourceFile, markers, assets })
     const cacheName = cachePrefix + generation;
     const assetUrls = ['soma-pwa-client.js', 'soma-pwa.css', ...assets].map(path => new URL(path, siteUrl).href);
 
+    function fetchWithTimeout(resource, options = {}, timeoutMs = 12000) {
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        let timeoutId;
+        const timeoutPromise = new Promise((resolve, reject) => {
+            timeoutId = setTimeout(() => {
+                controller?.abort();
+                reject(new Error('Application request timed out'));
+            }, timeoutMs);
+        });
+        const requestOptions = controller ? { ...options, signal: controller.signal } : options;
+        const requestPromise = Promise.resolve().then(() => fetch(resource, requestOptions));
+
+        return Promise.race([requestPromise, timeoutPromise]).then(response => {
+            clearTimeout(timeoutId);
+            return response;
+        }, error => {
+            clearTimeout(timeoutId);
+            throw error;
+        });
+    }
+
     async function fetchAppPage(url, etag) {
-        const response = await fetch(url, {
+        const response = await fetchWithTimeout(url, {
             cache: 'no-store',
             headers: etag ? { 'If-None-Match': etag } : undefined,
-            signal: AbortSignal.timeout(12000),
         });
         if (response.status === 304) return null;
         if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
@@ -24,10 +44,11 @@ function installSomaAppWorker({ name, generation, sourceFile, markers, assets })
     }
 
     function saveReleaseAssets(cache) {
-        return cache.addAll(assetUrls.map(url => new Request(url, {
-            cache: 'reload',
-            signal: AbortSignal.timeout(12000),
-        })));
+        return Promise.all(assetUrls.map(async url => {
+            const response = await fetchWithTimeout(url, { cache: 'reload' });
+            if (!response.ok) throw new Error('Could not download application asset');
+            return { url, response };
+        })).then(releases => Promise.all(releases.map(({ url, response }) => cache.put(url, response))));
     }
 
     self.addEventListener('install', event => {
@@ -81,7 +102,7 @@ function installSomaAppWorker({ name, generation, sourceFile, markers, assets })
         if (request.mode === 'navigate' && appPages.includes(url.origin + url.pathname)) {
             event.respondWith((async () => {
                 const cache = await caches.open(cacheName);
-                return await cache.match(siteUrl) || fetch(request, { signal: AbortSignal.timeout(12000) });
+                return await cache.match(siteUrl) || fetchWithTimeout(request);
             })());
         } else if (assetUrls.includes(url.href)) {
             event.respondWith((async () => {
