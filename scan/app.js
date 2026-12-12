@@ -1,0 +1,109 @@
+'use strict'
+const $=s=>document.querySelector(s),stage=$('#stage')
+const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let session,db,mode,photo,parsed,generation=0
+const api='https://soma3-wzory-api.pileksoftware.workers.dev/api/'
+async function request(path,data){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000)
+ try{
+ const r=await fetch(api+path,{method:data?'POST':'GET',headers:data?{'Content-Type':'application/json'}:session?{Authorization:'Bearer '+session.token}:{},body:data?JSON.stringify(data):undefined,signal:controller.signal})
+ if(!r.ok)throw Error(r.status===401?'Sprawdź PIN lub zaloguj się ponownie.':'Nie udało się połączyć z bazą. Spróbuj ponownie.')
+ return await r.json()
+ }finally{clearTimeout(timer)}
+}
+function screen(html){stage.innerHTML=html;scrollTo(0,0)}
+function home(){
+ generation++;photo=null;parsed=null
+ screen('<span class="tag">Wersja próbna</span><h1>Skanuj kartę produkcyjną</h1><p>Odczytaj indeks klisz i znajdź wzór w bazie.</p>'+
+ (session?'<p>'+esc(session.user.name)+' <button id="logout">Wyloguj</button></p>':'')+
+ '<button class="primary" id="find">Znajdź wzór ze zdjęcia</button>'+
+ (session&&session.user.role!=='guest'?'<button id="add">Dodaj wzór ze zdjęcia</button>':'<button id="login">Zaloguj się, żeby dodać wzór</button>')+
+ '<div class="panel"><b>Zdjęcie zostaje na telefonie</b><p>Do wyszukiwania wystarczy tryb Gościa. Szkice operatora zapisują się tylko na tym urządzeniu.</p></div><p role="status"></p>')
+ $('#find').onclick=()=>session?choose('find'):login('Gość','','find')
+ if($('#login'))$('#login').onclick=users
+ if($('#add'))$('#add').onclick=()=>choose('add')
+ if($('#logout'))$('#logout').onclick=()=>{session=db=null;home()}
+}
+async function users(){
+ const id=++generation
+ screen('<p role="status">Pobieram listę osób…</p>')
+ try{const data=await request('users');if(id!==generation)return
+ screen('<h1>Wybierz osobę</h1>'+data.users.filter(u=>u.role!=='guest').map(u=>'<button class="user">'+esc(u.name)+'</button>').join('')+'<button id="guest">Gość · tylko wyszukiwanie</button>')
+ $('#guest').onclick=()=>login('Gość','','find')
+ for(const button of document.querySelectorAll('.user'))button.onclick=()=>{
+ const name=button.textContent
+ screen('<h1>'+esc(name)+'</h1><form><label>PIN<input type="password" required autocomplete="off"></label><button class="primary">Zaloguj się</button></form><p role="status"></p>')
+ $('form').onsubmit=e=>{e.preventDefault();login(name,$('input').value)}
+ }
+ }catch(e){if(id===generation)failure(e)}
+}
+function failure(e){screen('<h1>Spróbuj ponownie</h1><p>'+esc(e.message)+'</p><button id="retry">Wróć na początek</button>');$('#retry').onclick=home}
+async function login(name,pin,next){
+ const id=++generation
+ screen('<p>Łączę z bazą…</p>')
+ try{const user=await request('login',{name,pin});if(id!==generation)return
+ session=user;next?choose(next):home()
+ }catch(e){if(id===generation)failure(e)}
+}
+function choose(action){
+ mode=action
+ screen('<span class="tag">'+(mode==='find'?'Wyszukiwanie':'Nowy szkic')+'</span><h1>'+(mode==='find'?'Znajdź wzór ze zdjęcia':'Dodaj wzór ze zdjęcia')+'</h1><p>Ustaw telefon nad kartą. Zmieść całą tabelę w kadrze, a szczególnie prawą kolumnę z kliszami.</p><label class="file primary"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-5px" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4q2 0 2 2v11q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg> Zrób zdjęcie<input type="file" capture="environment" accept="image/*" hidden></label><label class="file">Wybierz z galerii<input type="file" accept="image/*" hidden></label><button id="manual">Wpisz indeks ręcznie</button><p><small>Pierwszy odczyt wymaga pobrania ok. 10 MB danych językowych i silnika OCR.</small></p>')
+ $('#manual').onclick=()=>{photo=null;parsed=CardParser.parse({});review()}
+ for(const input of document.querySelectorAll('input'))input.onchange=()=>{if(input.files[0])scan(input.files[0])}
+}
+async function scan(file){
+ const id=++generation;photo=null
+ screen('<h1>Odczytuję kartę</h1><progress></progress><p role="status">Otwieram zdjęcie…</p>')
+ try{
+ const img=new Image(),url=URL.createObjectURL(file)
+ try{img.src=url;await img.decode()}finally{URL.revokeObjectURL(url)}
+ if(id!==generation)return
+ const ratio=Math.min(1,2200/Math.max(img.width,img.height)),c=canvas(Math.round(img.width*ratio),Math.round(img.height*ratio))
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+ const result=await readCard(c,msg=>{if(id===generation)$('[role=status]').textContent=msg})
+ if(id!==generation)return
+ photo=result.src;parsed=CardParser.parse(result.raw);review()
+ }catch(e){if(id!==generation)return
+ parsed=CardParser.parse({});review(e.message.startsWith('Nie widzę')?e.message:'Nie udało się odczytać zdjęcia. Wybierz inne zdjęcie lub wpisz indeks ręcznie.')}
+}
+function review(error=''){
+ const list=parsed.indices,tied=list.length>1&&list[0].count===list[1].count
+ screen('<h1>Sprawdź odczyt</h1><div id="image"></div><p class="notice">'+esc(error||(tied?'Tyle samo klisz dla kilku indeksów. Wybierz właściwy.':list.length>1?'Proponuję najczęstszy indeks. Sprawdź, czy dotyczy tego wzoru.':photo&&!list.length?'Nie udało się rozpoznać indeksu. Wpisz go poniżej.':''))+'</p><div class="chips">'+list.map(x=>'<button data-index="'+esc(x.index)+'">'+esc(x.index)+' · '+x.count+' szt.</button>').join('')+'</div><form><label>Indeks klisz<input id="idx" required placeholder="1/115" value="'+esc(parsed.idx??(tied?'':list[0]?.index))+'"></label><label>Klient z karty<input id="client" value="'+esc(parsed.client)+'"></label><label>Nazwa wzoru<textarea id="name" rows="2">'+esc(parsed.name)+'</textarea></label>'+(mode==='add'?'<label>Farby oddzielone przecinkiem<input id="inks" value="'+esc(parsed.inks.join(', '))+'"></label>':'')+'<button class="primary">'+(mode==='find'?'Szukaj w bazie':'Sprawdź klienta i wzór')+'</button></form><button id="again">Inne zdjęcie</button><p role="status"></p>')
+ if(photo){photo.className='preview';$('#image').append(photo)}
+ for(const b of document.querySelectorAll('[data-index]'))b.onclick=()=>$('#idx').value=b.dataset.index
+ $('#again').onclick=()=>choose(mode)
+ $('form').onsubmit=async e=>{
+ e.preventDefault();const m=$('#idx').value.match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/)
+ if(!m){$('[role=status]').textContent='Wpisz numer klienta i wzoru, np. 1/115.';return}
+ parsed.idx=m[1]+'/'+m[2];parsed.client=$('#client').value.trim();parsed.name=$('#name').value.trim()
+ if($('#inks'))parsed.inks=[...new Set($('#inks').value.split(',').map(CardParser.ink).filter(Boolean))]
+ const id=++generation;$('form button').disabled=true;$('[role=status]').textContent='Sprawdzam bazę…'
+ try{const data=await request('bootstrap');if(id!==generation)return;db=data.sheets;match(m[1],m[2])}
+ catch(e){if(id===generation){$('form button').disabled=false;$('[role=status]').textContent=e.message}}
+ }
+}
+const eq=(a,b)=>String(a).trim().replace(/^0+(?=\d)/,'')===String(b).trim().replace(/^0+(?=\d)/,'')
+function match(n,num){
+ const clients=db.Klienci.slice(1).filter(r=>eq(r[1],n))
+ if(clients.length===1)return result(clients[0],num)
+ screen('<h1>'+(clients.length?'Wybierz klienta':'Nie znaleziono klienta')+'</h1><p>Klient '+esc(n)+' · '+esc(parsed.client)+'</p>'+clients.map((r,i)=>'<button data-i="'+i+'">'+esc(r[2])+'</button>').join('')+
+ (!clients.length&&mode==='add'?'<label>Potwierdź nazwę nowego klienta<input id="new" value="'+esc(parsed.client)+'"></label><button id="create" class="primary">Utwórz klienta w szkicu</button>':'')+'<button id="back">Popraw dane</button>')
+ for(const b of document.querySelectorAll('[data-i]'))b.onclick=()=>result(clients[b.dataset.i],num)
+ if($('#create'))$('#create').onclick=()=>{const name=$('#new').value.trim();if(!name)return $('#new').focus();parsed.client=name;draft(['',n,name],num)}
+ $('#back').onclick=()=>review()
+}
+function result(client,num){
+ const row=db.Wzory.slice(1).filter(r=>String(r[3])===String(client[0])&&eq(r[1],num)).sort((a,b)=>Number(b[0])-Number(a[0]))[0]
+ screen('<span class="tag">'+esc(parsed.idx)+'</span><h1>'+esc(row?row[2]:'Brak wzoru w bazie')+'</h1><p>'+esc(client[2])+'</p>'+
+ (parsed.client&&parsed.client.toLowerCase()!==String(client[2]).trim().toLowerCase()?'<p class="notice">Sprawdź klienta. Na karcie odczytano „'+esc(parsed.client)+'”.</p>':'')+
+ (row?'<h2>Sekcje i wałki</h2>'+db.Sekcje.slice(1).filter(r=>String(r[0])===String(row[0])&&(r[2]||r[3])).sort((a,b)=>a[1]-b[1]).map(r=>'<div class="result"><b>'+esc(r[1])+'</b>'+esc(r[2])+' · '+esc(r[3])+'</div>').join('')+db.Uwagi.slice(1).filter(r=>String(r[0])===String(row[0])).map(r=>'<p class="panel">'+esc(r[3])+'<br><small>'+esc(r[1])+'</small></p>').join(''):'')+
+ (mode==='add'?'<button id="draft" class="primary">'+(row?'Przygotuj osobny szkic':'Uzupełnij sekcje')+'</button>':'')+'<button id="back">Popraw dane</button><button id="next">Skanuj kolejną kartę</button>')
+ if($('#draft'))$('#draft').onclick=()=>draft(client,num)
+ $('#back').onclick=()=>review();$('#next').onclick=()=>choose(mode)
+}
+function draft(client,number){
+ if(mode!=='add'||session.user.role==='guest')return
+ showScanForm({client:client[1]+' · '+client[2],number,name:parsed.name,inks:parsed.inks,colors:Object.fromEntries(db.kolor.slice(1)),aniloxy:db.Aniloxy.slice(1).map(r=>r[0]),back:()=>review()})
+ scrollTo(0,0)
+}
+$('#home').onclick=home;home()
