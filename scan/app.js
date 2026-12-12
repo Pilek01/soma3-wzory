@@ -85,7 +85,18 @@ function review(error=''){
 const eq=(a,b)=>String(a).trim().replace(/^0+(?=\d)/,'')===String(b).trim().replace(/^0+(?=\d)/,'')
 function match(n,num){
  const clients=db.Klienci.slice(1).filter(r=>eq(r[1],n))
- if(clients.length===1)return result(clients[0],num)
+ if(clients.length===1){
+  const client=clients[0]
+  if(!parsed.client||namesAgree(parsed.client,client[2]))return result(client,num)
+  screen('<span class="tag">'+esc(parsed.idx)+'</span><h1>Czy chodzi o tego klienta?</h1>'+
+   '<p class="notice">Nazwy się różnią. Sprawdź numer klienta i obie nazwy.</p>'+
+   '<article class="panel"><small>Na karcie</small><p>'+esc(parsed.client)+'</p>'+
+   '<small>W bazie · klient nr '+esc(client[1])+'</small><p><strong>'+esc(client[2])+'</strong></p></article>'+
+   '<button id="confirmClient" class="primary">Tak, to ten klient</button><button id="back">Nie, popraw dane</button>')
+  $('#confirmClient').onclick=()=>result(client,num)
+  $('#back').onclick=()=>review()
+  return
+ }
  screen('<h1>'+(clients.length?'Wybierz klienta':'Nie znaleziono klienta')+'</h1><p>Klient '+esc(n)+' · '+esc(parsed.client)+'</p>'+clients.map((r,i)=>'<button data-i="'+i+'">'+esc(r[2])+'</button>').join('')+
  (!clients.length&&mode==='add'?'<label>Potwierdź nazwę nowego klienta<input id="new" value="'+esc(parsed.client)+'"></label><button id="create" class="primary">Utwórz klienta w szkicu</button>':'')+'<button id="back">Popraw dane</button>')
  for(const b of document.querySelectorAll('[data-i]'))b.onclick=()=>result(clients[b.dataset.i],num)
@@ -107,7 +118,6 @@ function namesAgree(a,b){
 function result(client,num){
  const row=db.Wzory.slice(1).filter(r=>String(r[3])===String(client[0])&&eq(r[1],num)).sort((a,b)=>Number(b[0])-Number(a[0]))[0]
  screen('<span class="tag">'+esc(parsed.idx)+'</span><h1>'+esc(row?row[2]:'Nie znaleziono wzoru nr '+num)+'</h1><p>Klient nr '+esc(client[1])+' · '+esc(client[2])+'</p>'+
- (parsed.client&&!namesAgree(parsed.client,client[2])?'<p class="notice">Sprawdź klienta. Na karcie odczytano „'+esc(parsed.client)+'”.</p>':'')+
  (!row&&parsed.name?'<div class="panel"><small>Motyw z karty</small><br>'+esc(parsed.name)+'</div>':'')+
  (row?'<h2>Sekcje i wałki</h2>'+db.Sekcje.slice(1).filter(r=>String(r[0])===String(row[0])&&(r[2]||r[3])).sort((a,b)=>a[1]-b[1]).map(r=>'<div class="result"><b>'+esc(r[1])+'</b>'+esc(r[2])+' · '+esc(r[3])+'</div>').join('')+db.Uwagi.slice(1).filter(r=>String(r[0])===String(row[0])).map(r=>'<p class="panel">'+esc(r[3])+'<br><small>'+esc(r[1])+'</small></p>').join(''):'')+
  (mode==='add'?'<button id="draft" class="primary">'+(row?'Przygotuj osobny szkic':'Uzupełnij sekcje')+'</button>':'')+'<button id="back">Popraw dane</button><button id="next">Skanuj kolejną kartę</button>')
