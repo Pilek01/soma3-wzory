@@ -2,6 +2,37 @@
 const $=s=>document.querySelector(s),stage=$('#stage')
 const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 let session,db,mode,photo,parsed,generation=0
+const host=window.frameElement?.scanner
+function aliasKey(){return 'wzory.scan.aliases.v1.'+session.user.name}
+function aliases(){
+ try{const items=JSON.parse(localStorage.getItem(aliasKey()));return Array.isArray(items)?items:[]}catch{return []}
+}
+function saveAliases(items){
+ try{localStorage.setItem(aliasKey(),JSON.stringify(items))}
+ catch{alert('Nie udało się zapisać aliasów na tym urządzeniu.')}
+}
+function knownAlias(client){
+ return aliases().some(a=>a.id===client[0]&&eq(a.number,client[1])&&clientKey(a.name)===clientKey(parsed.client))
+}
+function aliasList(){
+ const items=aliases()
+ if(!items.length)return
+ const details=document.createElement('details')
+ details.id='aliases'
+ details.innerHTML='<summary>Zapamiętane nazwy ('+items.length+')</summary>'
+ items.forEach((a,i)=>{
+  const row=document.createElement('div')
+  row.className='panel'
+  row.innerHTML=esc(a.name)+' → '+esc(a.number)+' · '+esc(a.client)+'<button>Zapomnij</button>'
+  row.querySelector('button').onclick=()=>{
+   saveAliases(items.filter((_,index)=>index!==i))
+   details.remove();aliasList()
+   if($('#aliases'))$('#aliases').open=true
+  }
+  details.append(row)
+ })
+ stage.append(details)
+}
 const api='https://soma3-wzory-api.pileksoftware.workers.dev/api/'
 async function request(path,data){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000)
@@ -14,6 +45,14 @@ async function request(path,data){
 function screen(html){stage.innerHTML=html;scrollTo(0,0)}
 function home(){
  generation++;photo=null;parsed=null
+ if(host){
+  if(host.guest)return choose('find')
+  screen('<span class="tag">Karta produkcyjna</span><h1>Co chcesz zrobić?</h1><button class="primary" id="find">Znajdź wzór ze zdjęcia</button><button id="add">Dodaj wzór ze zdjęcia</button><p><small>Zdjęcie zostaje na tym urządzeniu.</small></p>')
+  $('#find').onclick=()=>choose('find')
+  $('#add').onclick=()=>choose('add')
+  aliasList()
+  return
+ }
  screen('<span class="tag">Wersja próbna</span><h1>Skanuj kartę produkcyjną</h1><p>Odczytaj indeks klisz i znajdź wzór w bazie.</p>'+
  (session?'<p>'+esc(session.user.name)+' <button id="logout">Wyloguj</button></p>':'')+
  '<button class="primary" id="find">Znajdź wzór ze zdjęcia</button>'+
@@ -23,6 +62,7 @@ function home(){
  if($('#login'))$('#login').onclick=users
  if($('#add'))$('#add').onclick=()=>choose('add')
  if($('#logout'))$('#logout').onclick=()=>{session=db=null;home()}
+ if(session)aliasList()
 }
 async function users(){
  const id=++generation
@@ -49,6 +89,13 @@ function choose(action){
  mode=action
  screen('<span class="tag">'+(mode==='find'?'Wyszukiwanie':'Nowy szkic')+'</span><h1>'+(mode==='find'?'Znajdź wzór ze zdjęcia':'Dodaj wzór ze zdjęcia')+'</h1><p>Ustaw telefon nad kartą. Zmieść całą tabelę w kadrze, a szczególnie prawą kolumnę z kliszami.</p><label class="file primary"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="vertical-align:-5px" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4q2 0 2 2v11q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg> Zrób zdjęcie<input type="file" capture="environment" accept="image/*" hidden></label><label class="file">Wybierz z galerii<input type="file" accept="image/*" hidden></label><button id="manual">Wpisz indeks ręcznie</button><p><small>Pierwszy odczyt wymaga pobrania ok. 10 MB danych językowych i silnika OCR.</small></p>')
  $('#manual').onclick=()=>{photo=null;parsed=CardParser.parse({});review()}
+ if(host){
+  $('#stage .tag').textContent=mode==='add'?'Nowy wzór':'Wyszukiwanie'
+  if(!host.guest){
+   const back=document.createElement('button')
+   back.textContent='Zmień tryb';back.onclick=home;stage.append(back)
+  }else aliasList()
+ }
  for(const input of document.querySelectorAll('input'))input.onchange=()=>{if(input.files[0])scan(input.files[0])}
 }
 async function scan(file){
@@ -78,7 +125,7 @@ function review(error=''){
  parsed.idx=m[1]+'/'+m[2];parsed.client=$('#client').value.trim();parsed.name=$('#name').value.trim()
  if($('#inks'))parsed.inks=[...new Set($('#inks').value.split(',').map(CardParser.ink).filter(Boolean))]
  const id=++generation;$('form button').disabled=true;$('[role=status]').textContent='Sprawdzam bazę…'
- try{const data=await request('bootstrap');if(id!==generation)return;db=data.sheets;match(m[1],m[2])}
+ try{const sheets=host?await host.snapshot():(await request('bootstrap')).sheets;if(id!==generation)return;db=sheets;match(m[1],m[2])}
  catch(e){if(id===generation){$('form button').disabled=false;$('[role=status]').textContent=e.message}}
  }
 }
@@ -87,20 +134,29 @@ function match(n,num){
  const clients=db.Klienci.slice(1).filter(r=>eq(r[1],n))
  if(clients.length===1){
   const client=clients[0]
-  if(!parsed.client||namesAgree(parsed.client,client[2]))return result(client,num)
+  if(!parsed.client||namesAgree(parsed.client,client[2])||knownAlias(client))return result(client,num)
   screen('<span class="tag">'+esc(parsed.idx)+'</span><h1>Czy chodzi o tego klienta?</h1>'+
    '<p class="notice">Nazwy się różnią. Sprawdź numer klienta i obie nazwy.</p>'+
    '<article class="panel"><small>Na karcie</small><p>'+esc(parsed.client)+'</p>'+
    '<small>W bazie · klient nr '+esc(client[1])+'</small><p><strong>'+esc(client[2])+'</strong></p></article>'+
+   '<label class="alias-option"><input id="rememberAlias" type="checkbox"> Zapamiętaj tę nazwę na tym urządzeniu</label>'+
    '<button id="confirmClient" class="primary">Tak, to ten klient</button><button id="back">Nie, popraw dane</button>')
-  $('#confirmClient').onclick=()=>result(client,num)
+  $('#confirmClient').onclick=()=>{
+   if($('#rememberAlias').checked&&!knownAlias(client)){
+    saveAliases([...aliases(),{id:client[0],number:client[1],client:client[2],name:parsed.client}])
+   }
+   result(client,num)
+  }
   $('#back').onclick=()=>review()
   return
  }
  screen('<h1>'+(clients.length?'Wybierz klienta':'Nie znaleziono klienta')+'</h1><p>Klient '+esc(n)+' · '+esc(parsed.client)+'</p>'+clients.map((r,i)=>'<button data-i="'+i+'">'+esc(r[2])+'</button>').join('')+
  (!clients.length&&mode==='add'?'<label>Potwierdź nazwę nowego klienta<input id="new" value="'+esc(parsed.client)+'"></label><button id="create" class="primary">Utwórz klienta w szkicu</button>':'')+'<button id="back">Popraw dane</button>')
  for(const b of document.querySelectorAll('[data-i]'))b.onclick=()=>result(clients[b.dataset.i],num)
- if($('#create'))$('#create').onclick=()=>{const name=$('#new').value.trim();if(!name)return $('#new').focus();parsed.client=name;draft(['',n,name],num)}
+ if($('#create')){
+  if(host)$('#create').textContent='Przejdź do formularza klienta'
+  $('#create').onclick=()=>{const name=$('#new').value.trim();if(!name)return $('#new').focus();parsed.client=name;draft(['',n,name],num)}
+ }
  $('#back').onclick=()=>review()
 }
 function clientKey(value){
@@ -117,6 +173,8 @@ function namesAgree(a,b){
 }
 function result(client,num){
  const row=db.Wzory.slice(1).filter(r=>String(r[3])===String(client[0])&&eq(r[1],num)).sort((a,b)=>Number(b[0])-Number(a[0]))[0]
+ if(host&&row)return host.open(row[0],client[0])
+ if(host&&mode==='add')return draft(client,num)
  screen('<span class="tag">'+esc(parsed.idx)+'</span><h1>'+esc(row?row[2]:'Nie znaleziono wzoru nr '+num)+'</h1><p>Klient nr '+esc(client[1])+' · '+esc(client[2])+'</p>'+
  (!row&&parsed.name?'<div class="panel"><small>Motyw z karty</small><br>'+esc(parsed.name)+'</div>':'')+
  (row?'<h2>Sekcje i wałki</h2>'+db.Sekcje.slice(1).filter(r=>String(r[0])===String(row[0])&&(r[2]||r[3])).sort((a,b)=>a[1]-b[1]).map(r=>'<div class="result"><b>'+esc(r[1])+'</b>'+esc(r[2])+' · '+esc(r[3])+'</div>').join('')+db.Uwagi.slice(1).filter(r=>String(r[0])===String(row[0])).map(r=>'<p class="panel">'+esc(r[3])+'<br><small>'+esc(r[1])+'</small></p>').join(''):'')+
@@ -126,7 +184,15 @@ function result(client,num){
 }
 function draft(client,number){
  if(mode!=='add'||session.user.role==='guest')return
+ if(host)return host.add(client,{number,name:parsed.name,inks:[...parsed.inks]})
  showScanForm({client:client[1]+' · '+client[2],number,name:parsed.name,inks:parsed.inks,colors:Object.fromEntries(db.kolor.slice(1)),aniloxy:db.Aniloxy.slice(1).map(r=>r[0]),back:()=>review()})
  scrollTo(0,0)
 }
-$('#home').onclick=home;home()
+if(host){
+ session={user:{name:host.owner,role:host.guest?'guest':'operator'}}
+ document.body.classList.toggle('light-mode',host.light)
+ $('footer').hidden=true
+ $('#home').textContent='Zamknij'
+ $('#home').onclick=host.close
+}else $('#home').onclick=home
+home()

@@ -113,11 +113,11 @@ async function importSheets(worker, env, sheets = sourceSheets) {
     }), env, { waitUntil() {} });
 }
 
-async function login(worker, env, name, pin) {
+async function login(worker, env, name, pin, remember = false) {
     return worker.fetch(new Request('https://api.example.test/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, pin })
+        body: JSON.stringify({ name, pin, remember })
     }), env, { waitUntil() {} });
 }
 
@@ -271,6 +271,53 @@ test('import is one time and bad PIN does not create a session', async () => {
     const invalidLogin = await json(await login(worker.default, env, 'Anna', 'wrong'));
     assert.equal(invalidLogin.status, 401);
     assert.equal('token' in invalidLogin.body, false);
+});
+
+test('remembered login lasts 30 days and logout revokes its bearer token', async () => {
+    const worker = await loadWorker();
+    const env = makeEnv();
+    await importSheets(worker.default, env);
+
+    const before = Math.floor(Date.now() / 1000);
+    const normal = await json(await login(worker.default, env, 'Anna', '2468'));
+    const remembered = await json(await login(worker.default, env, 'Marek', '1357', true));
+    assert.equal(normal.status, 200);
+    assert.equal(remembered.status, 200);
+    assert.ok(Date.parse(normal.body.expiresAt) / 1000 - before >= 12 * 60 * 60 - 1);
+    assert.ok(Date.parse(normal.body.expiresAt) / 1000 - before <= 12 * 60 * 60);
+    assert.ok(Date.parse(remembered.body.expiresAt) / 1000 - before >= 30 * 24 * 60 * 60 - 1);
+    assert.ok(Date.parse(remembered.body.expiresAt) / 1000 - before <= 30 * 24 * 60 * 60);
+
+    const logout = await json(await worker.default.fetch(new Request('https://api.example.test/api/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${remembered.body.token}` }
+    }), env));
+    assert.equal(logout.status, 200);
+    assert.deepEqual(logout.body, { ok: true });
+
+    const rememberedBootstrap = await json(await worker.default.fetch(new Request('https://api.example.test/api/bootstrap', {
+        headers: { Authorization: `Bearer ${remembered.body.token}` }
+    }), env));
+    assert.equal(rememberedBootstrap.status, 401);
+    const normalBootstrap = await json(await worker.default.fetch(new Request('https://api.example.test/api/bootstrap', {
+        headers: { Authorization: `Bearer ${normal.body.token}` }
+    }), env));
+    assert.equal(normalBootstrap.status, 200);
+
+    const sessions = env.DB.sqlite.prepare('SELECT token_hash FROM sessions').all();
+    assert.equal(sessions.length, 1);
+    assert.notEqual(sessions[0].token_hash, normal.body.token);
+});
+
+test('guest sessions remain short lived even when remember is requested', async () => {
+    const worker = await loadWorker();
+    const env = makeEnv();
+    await importSheets(worker.default, env);
+
+    const before = Math.floor(Date.now() / 1000);
+    const guest = await json(await login(worker.default, env, 'Gość', '', true));
+    assert.equal(guest.status, 200);
+    assert.ok(Date.parse(guest.body.expiresAt) / 1000 - before <= 12 * 60 * 60);
 });
 
 test('create, edit, and copy patterns preserve original note authors and attribute history', async () => {

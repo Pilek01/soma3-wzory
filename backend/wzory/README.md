@@ -24,7 +24,8 @@ Set `IMPORT_KEY` and `SHEETS_URL` as Worker secrets. `IMPORT_KEY` protects the o
 - `GET /api/health` returns initialization, revision, row counts, and pending mirror count.
 - `GET /api/mirror/check` requires an admin token and checks the live Google Sheets read connection without writing records.
 - `GET /api/users` returns names and roles only; Gość is included as a synthetic read-only user.
-- `POST /api/login` and `POST /api/auth/login` accept `{ "name": "…", "pin": "…" }` and return a bearer token. Gość signs in with an empty PIN.
+- `POST /api/login` and `POST /api/auth/login` accept `{ "name": "…", "pin": "…" }` and return a bearer token. Sessions last 12 hours by default. Optional `"remember": true` extends a non-guest session to 30 days. Gość signs in with an empty PIN.
+- `POST /api/logout` revokes the bearer token in the Authorization header. The app removes the stored token on explicit logout or when the user chooses “Zapomnij”.
 - `GET /api/bootstrap` requires a bearer token and returns header-first arrays for `Klienci`, `Wzory`, `Sekcje`, `Uwagi`, `Historia`, `Aniloxy`, and `kolor`.
 - `POST /api/operations` requires an operator/admin bearer token and an operation UUID. Supported kinds are `create-client`, `create-pattern`, `edit-pattern`, `copy-pattern`, `add-note`, and admin-only `set-colors`.
 - `POST /api/import` accepts `{ "sheets": { ... } }` with `X-Import-Key`. It only imports into an uninitialized database. User PINs are salted and hashed during import, then discarded.

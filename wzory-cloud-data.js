@@ -6,6 +6,7 @@
     var EXPIRES_KEY = 'wzory_d1_expires_at';
     var USER_KEY = 'wzory_d1_user';
     var ROLE_KEY = 'wzory_d1_role';
+    var REMEMBERED_AUTH_KEY = 'wzory_d1_remembered_auth';
     var LEGACY_CACHE_KEY = 'soma3_cache_v2';
     var LEGACY_CACHE_TIMESTAMP_KEY = 'soma3_cache_timestamp';
     var cloudSnapshot = null;
@@ -41,8 +42,9 @@
             headers: headers,
             credentials: 'omit'
         };
+        if (options.keepalive) request.keepalive = true;
         if (!options.public) {
-            var token = sessionStorage.getItem(TOKEN_KEY);
+            var token = options.token || sessionStorage.getItem(TOKEN_KEY);
             if (token) headers.Authorization = 'Bearer ' + token;
         }
         if (options.body !== undefined) {
@@ -120,6 +122,94 @@
         }
         var parsed = Date.parse(raw);
         return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function readRememberedAuth() {
+        try {
+            var value = JSON.parse(localStorage.getItem(REMEMBERED_AUTH_KEY) || '{}');
+            return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+        } catch (error) {
+            console.warn('Nie udało się odczytać zapamiętanych danych logowania:', error);
+            return {};
+        }
+    }
+
+    function getRememberedAuth(name) {
+        var all = readRememberedAuth();
+        var credential = all[String(name || '')];
+        if (!credential || !credential.token || !credential.expiresAt ||
+            normalizeExpiry(credential.expiresAt) <= Date.now()) {
+            if (credential) removeRememberedAuth(name, credential.token, true);
+            return null;
+        }
+        return credential;
+    }
+
+    function saveRememberedAuth(name, result) {
+        var all = readRememberedAuth();
+        var user = result && result.user || {};
+        all[String(name || '')] = {
+            token: String(result && result.token || ''),
+            expiresAt: normalizeExpiry(result && result.expiresAt),
+            role: String(user.role || 'operator')
+        };
+        try {
+            localStorage.setItem(REMEMBERED_AUTH_KEY, JSON.stringify(all));
+            return true;
+        } catch (error) {
+            console.warn('Nie udało się zapamiętać logowania:', error);
+            return false;
+        }
+    }
+
+    function removeRememberedAuth(name, expectedToken, revoke) {
+        var all = readRememberedAuth();
+        var key = String(name || '');
+        var credential = all[key];
+        if (!credential || (expectedToken && credential.token !== expectedToken)) return null;
+        delete all[key];
+        try {
+            if (Object.keys(all).length) localStorage.setItem(REMEMBERED_AUTH_KEY, JSON.stringify(all));
+            else localStorage.removeItem(REMEMBERED_AUTH_KEY);
+        } catch (error) {
+            console.warn('Nie udało się usunąć zapamiętanego logowania:', error);
+        }
+        if (revoke !== false && credential.token) revokeToken(credential.token);
+        return credential;
+    }
+
+    function revokeToken(token) {
+        if (!token) return Promise.resolve(false);
+        return apiRequest('/api/logout', { method: 'POST', token: token, keepalive: true }).then(function () {
+            return true;
+        }).catch(function (error) {
+            if (error && error.status === 401) return true;
+            console.warn('Nie udało się unieważnić zapisanej sesji:', error);
+            return false;
+        });
+    }
+
+    function forgetRememberedLogin(name, event) {
+        if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+        var credential = removeRememberedAuth(name, null, false);
+        if (!credential) return false;
+        showLoginScreen();
+        return revokeToken(credential.token).then(function (revoked) {
+            if (!revoked) {
+                alert('Dostęp usunięto z tego urządzenia. Nie udało się potwierdzić unieważnienia sesji na serwerze.');
+            }
+            return revoked;
+        });
+    }
+
+    function clearRememberedAuthIfCurrent(name, token) {
+        if (!name || !token) return;
+        removeRememberedAuth(name, token, false);
+    }
+
+    function clearExpiredAuth() {
+        clearRememberedAuthIfCurrent(sessionStorage.getItem(USER_KEY), sessionStorage.getItem(TOKEN_KEY));
+        clearAuth();
     }
 
     function clearAuth() {
@@ -292,11 +382,14 @@
         html += regularUsers.map(function (user, index) {
             var encodedName = escapeAttribute(JSON.stringify(user.name));
             var roleLabel = localizedRole(user.role);
+            var remembered = getRememberedAuth(user.name);
             return '<div class="user-card ' + colors[index % colors.length] +
                 '" onclick="attemptLogin(' + encodedName + ')">' +
                 '<div class="user-icon">👤</div><div class="user-name">' +
                 escapeHtml(user.name) + '</div><div class="user-role">' +
-                escapeHtml(roleLabel) + '</div></div>';
+                (remembered ? 'Wejdź bez PIN-u' : escapeHtml(roleLabel)) +
+                '</div>' + (remembered ? '<button type="button" class="btn btn-secondary" style="margin-top:0.65rem;padding:0.35rem 0.7rem" onclick="forgetRememberedLogin(' +
+                    encodedName + ', event)">Zapomnij</button>' : '') + '</div>';
         }).join('');
         html += '</div>';
         if (guest) {
@@ -336,6 +429,10 @@
             '<div class="form-group"><label>🔒 Wprowadź PIN</label>' +
             '<input type="password" name="pin" id="passwordInput" required ' +
             'placeholder="••••" autocomplete="off" autofocus></div>' +
+            '<div class="form-group"><label style="display:flex;align-items:flex-start;gap:0.6rem;line-height:1.4">' +
+            '<input type="checkbox" name="remember" value="yes" style="width:22px;height:22px;min-height:22px;min-width:22px;margin:0;padding:0;accent-color:var(--accent);flex:0 0 auto">' +
+            '<span>Zapamiętaj dostęp na tym urządzeniu przez 30 dni</span></label>' +
+            '<small style="display:block;margin-top:0.5rem">PIN nie zostanie zapisany. Zapamiętany dostęp możesz usunąć przy wyborze użytkownika.</small></div>' +
             '<div class="button-group"><button type="submit" class="btn btn-success">✅ Zaloguj</button>' +
             '<button type="button" class="btn btn-secondary" onclick="closeModalAndReload()">❌ Anuluj</button>' +
             '</div></form>'
@@ -355,21 +452,37 @@
             return;
         }
         if (user.name === 'Gość') return loginAsGuest();
+        var remembered = getRememberedAuth(user.name);
+        if (remembered) return loginWithRememberedAuth(user.name, remembered);
         showPasswordModal(user.name);
     }
 
-    function finishLogin(name, pin, event) {
+    function finishLogin(name, pin, event, remember) {
         return apiRequest('/api/login', {
             method: 'POST',
             public: true,
-            body: { name: name, pin: pin }
+            body: { name: name, pin: pin, remember: remember === true }
         }).then(function (result) {
+            var previousRemembered = getRememberedAuth(name);
             storeAuth(result);
+            var rememberedSaved = false;
+            if (remember === true) {
+                rememberedSaved = saveRememberedAuth(name, result);
+                if (previousRemembered && previousRemembered.token !== result.token) {
+                    revokeToken(previousRemembered.token);
+                }
+            } else if (previousRemembered) {
+                removeRememberedAuth(name, previousRemembered.token, true);
+            }
             closeModal(true);
             hideLoginScreen();
             loadTheme();
             return loadAllData(true).then(function () {
                 if (!sessionStorage.getItem(TOKEN_KEY)) return false;
+                if (remember === true && !rememberedSaved) {
+                    showSuccessMessage('Zalogowano. Nie udało się zapamiętać dostępu w tej przeglądarce.');
+                    return true;
+                }
                 showSuccessMessage(name === 'Gość' ? 'Witaj w trybie gościa! 👁️' : ('Witaj ' + name + '!'));
                 return true;
             });
@@ -395,9 +508,10 @@
         event.preventDefault();
         var form = event.target;
         var pin = String(new FormData(form).get('pin') || '');
+        var remember = new FormData(form).get('remember') === 'yes';
         var button = form.querySelector('button[type="submit"]');
         if (button) button.disabled = true;
-        return finishLogin(String(userName || ''), pin, event).finally(function () {
+        return finishLogin(String(userName || ''), pin, event, remember).finally(function () {
             if (button && document.body.contains(button)) button.disabled = false;
         });
     }
@@ -406,11 +520,43 @@
         return finishLogin('Gość', '', null);
     }
 
+    function loginWithRememberedAuth(name, credential) {
+        var expiry = normalizeExpiry(credential && credential.expiresAt);
+        if (!credential || !credential.token || !expiry || expiry <= Date.now()) {
+            removeRememberedAuth(name, credential && credential.token, false);
+            showLoginScreen();
+            showPasswordModal(name);
+            return Promise.resolve(false);
+        }
+        storeAuth({
+            token: credential.token,
+            user: { name: name, role: credential.role || roleFor(name) || 'operator' },
+            expiresAt: expiry
+        });
+        hideLoginScreen();
+        loadTheme();
+        return loadAllData(true).then(function (loaded) {
+            if (!sessionStorage.getItem(TOKEN_KEY)) {
+                clearRememberedAuthIfCurrent(name, credential.token);
+                loginMessage = 'Zapamiętany dostęp wygasł. Wprowadź PIN, aby zalogować się ponownie.';
+                showLoginScreen();
+                showPasswordModal(name);
+                return false;
+            }
+            if (loaded !== false) {
+                showSuccessMessage('Witaj ' + name + '!');
+                return true;
+            }
+            return false;
+        });
+    }
+
     function checkSession() {
         var token = sessionStorage.getItem(TOKEN_KEY);
         var expiry = normalizeExpiry(sessionStorage.getItem(EXPIRES_KEY));
         var name = sessionStorage.getItem(USER_KEY);
         if (!token || !name || !expiry || expiry <= Date.now()) {
+            clearRememberedAuthIfCurrent(name, token);
             clearAuth();
             return false;
         }
@@ -420,9 +566,16 @@
         return true;
     }
 
-    function logout() {
-        if (!confirm('Czy na pewno chcesz się wylogować?')) return;
+    async function logout() {
+        if (!confirm('Czy na pewno chcesz się wylogować? Zapamiętany dostęp tego użytkownika na tym urządzeniu zostanie usunięty, a aktywna sesja unieważniona.')) return;
+        var name = sessionStorage.getItem(USER_KEY);
+        var token = sessionStorage.getItem(TOKEN_KEY);
+        if (name && token) removeRememberedAuth(name, token, false);
         clearAuth();
+        var revoked = await revokeToken(token);
+        if (token && !revoked) {
+            alert('Nie udało się połączyć z serwerem, więc unieważnienie sesji nie zostało potwierdzone. Dostęp został usunięty z tego urządzenia.');
+        }
         location.reload();
     }
 
@@ -667,7 +820,7 @@
             return result;
         }).catch(function (error) {
             if (error && error.status === 401) {
-                clearAuth();
+                clearExpiredAuth();
                 closeModal();
                 showLoginScreen();
             }
@@ -704,7 +857,7 @@
                 return true;
             }
             if (error && error.status === 401) {
-                clearAuth();
+                clearExpiredAuth();
                 closeModal();
                 showLoginScreen();
                 return false;
@@ -743,7 +896,7 @@
             showMirrorStatus(snapshot.mirrorPending);
         }).catch(function (error) {
             if (error && error.status === 401) {
-                clearAuth();
+                clearExpiredAuth();
                 showLoginScreen();
             } else {
                 console.warn('Synchronizacja Wzory nie powiodła się:', error);
@@ -809,7 +962,10 @@
             showSuccessMessage(rawNum !== number ?
                 ('Klient dodany. Zapisano numer ' + number + ' zamiast ' + rawNum + '.') :
                 'Klient dodany pomyślnie!');
-            return loadAllData(true);
+            return loadAllData(true).then(function (loaded) {
+                if (loaded) form.dispatchEvent(new CustomEvent('client-created', { detail: clientId }));
+                return loaded;
+            });
         }).catch(function (error) {
             alert('Błąd podczas dodawania klienta: ' + error.message);
             if (button) {
@@ -1105,6 +1261,7 @@
     window.hideLoginScreen = hideLoginScreen;
     window.showPasswordModal = showPasswordModal;
     window.attemptLogin = attemptLogin;
+    window.forgetRememberedLogin = forgetRememberedLogin;
     window.verifyPassword = verifyPassword;
     window.loginAsGuest = loginAsGuest;
     window.checkSession = checkSession;

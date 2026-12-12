@@ -1,5 +1,6 @@
 const encoder = new TextEncoder();
 const SESSION_TTL_SECONDS = 12 * 60 * 60;
+const REMEMBERED_SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 const PBKDF2_ITERATIONS = 50_000;
 const LOGIN_WINDOW_SECONDS = 15 * 60;
 const LOGIN_MAX_FAILURES = 8;
@@ -378,7 +379,8 @@ async function login(request, env) {
     await env.DB.prepare('DELETE FROM login_limits WHERE key_hash = ?').bind(limitKey).run();
     const token = randomToken();
     const tokenHash = await sha256(token);
-    const expiresAt = now + SESSION_TTL_SECONDS;
+    const remember = body?.remember === true && user.name !== 'Gość';
+    const expiresAt = now + (remember ? REMEMBERED_SESSION_TTL_SECONDS : SESSION_TTL_SECONDS);
     await env.DB.batch([
         env.DB.prepare('DELETE FROM sessions WHERE expires_at <= ?').bind(now),
         env.DB.prepare('INSERT INTO sessions (token_hash, user_name, role, expires_at, created_at) VALUES (?, ?, ?, ?, ?)')
@@ -397,6 +399,15 @@ async function authorize(request, db) {
         .bind(tokenHash, now).first();
     if (!user) throw new HttpError(401, 'unauthorized');
     return { name: user.user_name, role: user.role };
+}
+
+async function logout(request, env) {
+    await requireReady(env.DB);
+    await authorize(request, env.DB);
+    const match = String(request.headers.get('Authorization') || '').match(/^Bearer\s+([A-Za-z0-9_-]{32,100})$/i);
+    const tokenHash = await sha256(match[1]);
+    await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(tokenHash).run();
+    return { ok: true };
 }
 
 async function bootstrap(request, env) {
@@ -834,6 +845,9 @@ async function handle(request, env, ctx) {
     if (url.pathname === '/api/users' && request.method === 'GET') return jsonResponse(request, env, await listUsers(env));
     if ((url.pathname === '/api/login' || url.pathname === '/api/auth/login') && request.method === 'POST') {
         return jsonResponse(request, env, await login(request, env));
+    }
+    if (url.pathname === '/api/logout' && request.method === 'POST') {
+        return jsonResponse(request, env, await logout(request, env));
     }
     if (url.pathname === '/api/bootstrap' && request.method === 'GET') return jsonResponse(request, env, await bootstrap(request, env));
     if (url.pathname === '/api/operations' && request.method === 'POST') return jsonResponse(request, env, await mutate(request, env, ctx));

@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENTREX SOMA 3 - Wzory</title>
-    <meta name="soma-release" content="3.0.0 2026-12-08">
+    <meta name="soma-release" content="3.1.0 2026-12-12">
+    <link rel="stylesheet" href="./wzory-scanner.css">
     <meta name="wzory-api" content="https://soma3-wzory-api.pileksoftware.workers.dev">
     <meta name="theme-color" content="#101d2b">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2922,7 +2923,12 @@
 
     <div class="container">
         <div class="search-bar">
+            <div class="scan-search">
             <input type="text" class="search-input" id="searchInput" placeholder="🔍 Szukaj wzorów..." oninput="handleSearch()">
+            <button type="button" class="btn" id="scanCard" aria-label="Skanuj kartę produkcyjną" title="Skanuj kartę produkcyjną">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+            </div>
         </div>
 
         <div class="breadcrumb" id="breadcrumb"></div>
@@ -7318,6 +7324,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
         // Inicjalizację uruchamia klient bazy Cloudflare po podłączeniu API.
     </script>
     <script src="./wzory-cloud-data.js"></script>
+    <script src="./wzory-scanner.js"></script>
     <script type="module" src="./wzory-install.js"></script>
     <script src="./soma-pwa-client.js" data-worker-path="./wzory-sw.js"></script>
 </body>
