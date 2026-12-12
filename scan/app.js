@@ -93,13 +93,21 @@ function match(n,num){
  $('#back').onclick=()=>review()
 }
 function clientKey(value){
- return String(value??'').normalize('NFC').toLocaleLowerCase('pl-PL').trim()
-  .replace(/\bs\s*\.?\s*a\.?$/u,'sa').replace(/\.+$/u,'').replace(/\s+/gu,' ')
+ const words=String(value??'').toLowerCase().normalize('NFKD').replace(/\p{M}/gu,'')
+  .replaceAll('ł','l').replace(/[^\p{L}\d]+/gu,' ').trim()
+ return words.replace(/\s+(?:s\s*p(?:olka)?\s*z\s*o(?:\s*o)?|spolka z ograniczona odpowiedzialnoscia|s\s*a|spolka akcyjna|sp k|gmbh|ltd)$/u,'')
+}
+function namesAgree(a,b){
+ const x=clientKey(a),y=clientKey(b)
+ if(x.replaceAll(' ','')===y.replaceAll(' ',''))return true
+ const [short,long]=x.length<=y.length?[x,y]:[y,x]
+ // A shortened name must match whole words, not part of a different brand.
+ return short.replaceAll(' ','').length>=4&&(' '+long+' ').includes(' '+short+' ')
 }
 function result(client,num){
  const row=db.Wzory.slice(1).filter(r=>String(r[3])===String(client[0])&&eq(r[1],num)).sort((a,b)=>Number(b[0])-Number(a[0]))[0]
  screen('<span class="tag">'+esc(parsed.idx)+'</span><h1>'+esc(row?row[2]:'Nie znaleziono wzoru nr '+num)+'</h1><p>Klient nr '+esc(client[1])+' · '+esc(client[2])+'</p>'+
- (parsed.client&&clientKey(parsed.client)!==clientKey(client[2])?'<p class="notice">Sprawdź klienta. Na karcie odczytano „'+esc(parsed.client)+'”.</p>':'')+
+ (parsed.client&&!namesAgree(parsed.client,client[2])?'<p class="notice">Sprawdź klienta. Na karcie odczytano „'+esc(parsed.client)+'”.</p>':'')+
  (!row&&parsed.name?'<div class="panel"><small>Motyw z karty</small><br>'+esc(parsed.name)+'</div>':'')+
  (row?'<h2>Sekcje i wałki</h2>'+db.Sekcje.slice(1).filter(r=>String(r[0])===String(row[0])&&(r[2]||r[3])).sort((a,b)=>a[1]-b[1]).map(r=>'<div class="result"><b>'+esc(r[1])+'</b>'+esc(r[2])+' · '+esc(r[3])+'</div>').join('')+db.Uwagi.slice(1).filter(r=>String(r[0])===String(row[0])).map(r=>'<p class="panel">'+esc(r[3])+'<br><small>'+esc(r[1])+'</small></p>').join(''):'')+
  (mode==='add'?'<button id="draft" class="primary">'+(row?'Przygotuj osobny szkic':'Uzupełnij sekcje')+'</button>':'')+'<button id="back">Popraw dane</button><button id="next">Skanuj kolejną kartę</button>')
