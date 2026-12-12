@@ -95,6 +95,15 @@ async function readCard(image,status,manual=false){
   status('Czytam kartę · '+(Object.keys(raw).length+1)+' z 4')
   await worker.setParameters({tessedit_pageseg_mode:key==='client'?'7':'6'})
   raw[key]=(await worker.recognize(c)).data.text.trim()
+  if(key==='plates'&&!CardParser.parse({plates:raw.plates}).indices.length){
+   const enlarged=crop(src,right,end,third,fourth,.012,.983,1.95,9.3,3.5)
+   raw.plates=(await worker.recognize(enlarged)).data.text.trim()
+  }
+  if(key==='client'&&/\b5[. ]+A\b/i.test(raw.client)){
+   const smaller=crop(src,left,right,top,second,.02,.443,.32,.94,1.4)
+   const retry=(await worker.recognize(smaller)).data.text.trim()
+   if(/\bS[. ]+A\b/i.test(retry))raw.client=retry
+  }
  }
  return {src,raw}
 }

@@ -11,7 +11,7 @@
   }
 
   function cleanClient(value) {
-    return cleanSpace(asText(value));
+    return cleanSpace(asText(value)).replace(/\bS\.A,$/i, 'S.A.');
   }
 
   function isMetadataLine(line) {
@@ -47,6 +47,10 @@
     if (!/[\p{L}\d]/u.test(raw)) return '';
     const process = raw.match(/\b(?:process|pracess)\s+(black|cyan|magenta|yellow)\b/i);
     if (process) return process[1][0].toUpperCase()+process[1].slice(1).toLowerCase();
+
+    // Some cards prepend PMS to an HKS shade and append a separate U marker.
+    const hks = raw.match(/\b(?:PMS\s*)?HKS\s*[:#-]?\s*(\d{1,2})\s*([NKEZ])(?:\s*U)?\b/i);
+    if (hks) return 'HKS ' + hks[1] + ' ' + hks[2].toUpperCase();
 
     // Keep the color number as text so codes such as 072 retain their leading zero.
     var pantone = /\b(?:PMS|PANTONE)\s*[:#-]?\s*(\d{1,5})(?:\s*[A-Z])?\b/i.exec(raw);
@@ -98,7 +102,8 @@
       if (!name || /^(?:kolory|colors?|klisze|farby|process|sentrex|pantone|pms)$/i.test(name)) continue;
       const color = name.match(/^(black|cyan|magenta|yellow|white|red|green|blue|orange|violet|gold|silver|lakier|varnish|biały|biała|czarny|czarna)$/i);
       const code = name.match(/^(\d{3,5})(?:\s*[CU])?$/i);
-      const known = color ? color[1][0].toUpperCase()+color[1].slice(1).toLowerCase()
+      const known = /^HKS \d{1,2} [NKEZ]$/.test(name) ? name
+        : color ? color[1][0].toUpperCase()+color[1].slice(1).toLowerCase()
         : code ? code[1] : /^\d{1,2}$/.test(name) && /\b(?:PMS|PANTONE)\b/i.test(line) ? name : '';
       if (known) inks.set(known.toLowerCase(), known);
       else if (/\p{L}{2}/u.test(name) && !/\d\s*\/\s*\d/.test(line)) uncertain.set(name.toLowerCase(), name);

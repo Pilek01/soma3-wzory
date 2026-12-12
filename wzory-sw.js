@@ -2,7 +2,7 @@ importScripts('./soma-pwa-worker.js');
 
 installSomaAppWorker({
     name: 'wzory',
-    generation: '5',
+    generation: '6',
     sourceFile: 'index.html',
     markers: ['id="loginScreen"', 'id="searchInput"'],
     assets: [
@@ -16,9 +16,9 @@ installSomaAppWorker({
         'wzory-scanner.css',
         'scan/index.html',
         'scan/style.css',
-        'scan/app.js?v=06',
-        'scan/parser.js?v=06',
-        'scan/read.js',
+        'scan/app.js?v=07',
+        'scan/parser.js?v=07',
+        'scan/read.js?v=07',
         'scan/form.js',
         'scan/ocr/tesseract.min.js',
         'wzory-mobile.css',

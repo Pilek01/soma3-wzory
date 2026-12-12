@@ -102,11 +102,17 @@ async function scan(file){
  const id=++generation;photo=null
  screen('<h1>Odczytuję kartę</h1><progress></progress><p role="status">Otwieram zdjęcie…</p>')
  try{
- const img=new Image(),url=URL.createObjectURL(file)
- try{img.src=url;await img.decode()}finally{URL.revokeObjectURL(url)}
- if(id!==generation)return
+ let img
+ if(typeof createImageBitmap==='function')img=await createImageBitmap(file).catch(()=>null)
+ if(!img){
+  img=new Image()
+  const url=URL.createObjectURL(file)
+  try{img.src=url;await img.decode()}finally{URL.revokeObjectURL(url)}
+ }
+ if(id!==generation){img.close?.();return}
  const ratio=Math.min(1,2200/Math.max(img.width,img.height)),c=canvas(Math.round(img.width*ratio),Math.round(img.height*ratio))
  c.getContext('2d').drawImage(img,0,0,c.width,c.height)
+ img.close?.()
  const result=await readCard(c,msg=>{if(id===generation)$('[role=status]').textContent=msg})
  if(id!==generation)return
  photo=result.src;parsed=CardParser.parse(result.raw);review()
