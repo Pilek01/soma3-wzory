@@ -117,6 +117,25 @@ function review(error=''){
  const list=parsed.indices,tied=list.length>1&&list[0].count===list[1].count
  screen('<h1>Sprawdź odczyt</h1><div id="image"></div><p class="notice">'+esc(error||(tied?'Tyle samo klisz dla kilku indeksów. Wybierz właściwy.':list.length>1?'Proponuję najczęstszy indeks. Sprawdź, czy dotyczy tego wzoru.':photo&&!list.length?'Nie udało się rozpoznać indeksu. Wpisz go poniżej.':''))+'</p><div class="chips">'+list.map(x=>'<button data-index="'+esc(x.index)+'">'+esc(x.index)+' · '+x.count+' szt.</button>').join('')+'</div><form><label>Indeks klisz<input id="idx" required placeholder="1/115" value="'+esc(parsed.idx??(tied?'':list[0]?.index))+'"></label><label>Klient z karty<input id="client" value="'+esc(parsed.client)+'"></label><label>Nazwa wzoru<textarea id="name" rows="2">'+esc(parsed.name)+'</textarea></label>'+(mode==='add'?'<label>Farby oddzielone przecinkiem<input id="inks" value="'+esc(parsed.inks.join(', '))+'"></label>':'')+'<button class="primary">'+(mode==='find'?'Szukaj w bazie':'Sprawdź klienta i wzór')+'</button></form><button id="again">Inne zdjęcie</button><p role="status"></p>')
  if(photo){photo.className='preview';$('#image').append(photo)}
+ if($('#inks')&&parsed.otherInks?.length){
+  const extra=document.createElement('details')
+  const suggestions=parsed.otherInks.filter(name=>!parsed.inks.includes(name))
+  extra.innerHTML='<summary>Niepewne odczyty farb ('+suggestions.length+')</summary><small>Dotknij tylko tych, które chcesz dodać.</small><div class="chips"></div>'
+  for(const name of suggestions){
+   const button=document.createElement('button')
+   button.type='button';button.textContent='+ '+name
+   button.onclick=()=>{
+    const field=$('#inks')
+    field.value=[...new Set([...field.value.split(',').map(s=>s.trim()).filter(Boolean),name])].join(', ')
+    button.remove()
+    const count=extra.querySelectorAll('button').length
+    if(count)extra.querySelector('summary').textContent='Niepewne odczyty farb ('+count+')'
+    else extra.remove()
+   }
+   extra.querySelector('.chips').append(button)
+  }
+  if(suggestions.length)$('#inks').closest('label').after(extra)
+ }
  for(const b of document.querySelectorAll('[data-index]'))b.onclick=()=>$('#idx').value=b.dataset.index
  $('#again').onclick=()=>choose(mode)
  $('form').onsubmit=async e=>{
