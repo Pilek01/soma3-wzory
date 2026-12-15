@@ -1,0 +1,61 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--accent:#ff844c;--muted:#b1c2d4;--line:#304356;--cyan:#54dbff;--green:#57e7af}
+html{background:#08111c}
+body{margin:auto;max-width:570px;min-height:100svh;background:radial-gradient(ellipse at 10% 0%,#09334577,transparent 380px);padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));color:#f4f8fc;font:16px/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+header,.row,.between{display:flex;align-items:center;gap:8px}
+header,.between{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:16px}
+header strong{font-size:19px;letter-spacing:-.7px}
+header span,.tag{font-size:12px;letter-spacing:1.25px;font-weight:800;color:var(--accent)}
+a{color:var(--cyan);text-decoration:none;font-size:14px;font-weight:650;padding:9px 0}
+h1,h2,p{margin:0 0 12px}
+h1{font-size:clamp(23px,6.6vw,32px);line-height:1.15;letter-spacing:-.8px}
+h2{font-size:19px}
+p,.muted,small,footer{color:var(--muted)}
+footer{font-size:12px;text-align:center;margin-top:22px}
+button,input,textarea,.file{font:inherit;border:1px solid var(--line);border-radius:12px;color:inherit;background:#152536;min-height:46px;padding:10px 12px;width:100%;margin:4px 0}
+button,.file{font-weight:680;cursor:pointer;touch-action:manipulation;text-align:center}
+button:active,.file:active{background:#244159}
+button:disabled{opacity:.55}
+.primary{background:var(--accent);border-color:#ff9968;color:#251006}
+.primary:active{background:#ffad84}
+.panel{padding:15px;background:#101e2d;border:1px solid var(--line);border-radius:16px;margin:12px 0}
+.mode{display:flex;text-align:left;align-items:center;gap:14px;padding:20px 15px;margin:12px 0;background:linear-gradient(115deg,#162839,#101b29);border-radius:17px}
+.mode:first-of-type{border-color:#eb804b}
+.mode svg{color:var(--accent);flex:none;width:32px}
+.mode strong{font-size:19px;letter-spacing:-.4px}
+.mode small{display:block;font-weight:400;margin-top:4px;font-size:14px}
+.mode:after{content:'›';margin-left:auto;font-size:26px;color:var(--muted)}
+.intro{padding:22px 0 8px}
+.note{font-size:14px;margin:18px 0}
+.file{display:block}
+.row>*{flex:1;min-width:0}
+[hidden]{display:none!important}
+.viewport{position:relative;background:#03070c;border-radius:16px;overflow:hidden;height:clamp(175px,32svh,310px);display:grid;place-items:center}
+video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+#frame{position:absolute;width:91%;height:65%;border:2px solid var(--cyan);border-radius:10px;box-shadow:0 0 0 1000px #0007;pointer-events:none}
+#frame.ok{border-color:var(--green)}
+#flash{position:absolute;right:9px;top:3px;min-height:36px;font-size:13px;width:auto;background:#08111ceb}
+#status{font-size:14px;margin:9px 0;color:var(--cyan);min-height:21px}
+#status.warn{color:#ffd39e}
+#hint{font-size:14px;margin:5px 0 12px}
+#fields{display:grid;gap:5px;margin:10px 0}
+#fields button{margin:0;text-align:left;display:flex;gap:9px;align-items:center;padding:7px 10px;font-size:14px}
+#fields b{min-width:62px}
+#fields span{font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+#fields .done:before{content:'✓';color:var(--green)}
+#fields button:before{content:'○';color:var(--muted)}
+button[aria-pressed=true]{border-color:var(--accent);color:#ffc19d}
+.compact{font-size:14px;min-height:42px;width:auto;padding:7px 12px}
+#choices button{font-variant-numeric:tabular-nums}
+#choices:empty{display:none}
+#choices{margin:10px 0}
+#photo{display:block;width:100%;max-height:47svh;object-fit:contain;touch-action:none}
+#picture{position:relative;margin:10px auto;max-width:100%;overflow:hidden}
+#box{position:absolute;pointer-events:none;border:2px solid var(--cyan);box-shadow:0 0 0 1000px #0007}
+label{display:block;font-size:14px;margin:8px 0}
+input,textarea{font-size:16px;background:#0a1521;display:block}
+#edit{margin-bottom:14px}
+#tools button,#tools label{font-size:14px;padding:10px 5px}
+@media(max-height:700px){header{margin-bottom:9px;padding-bottom:6px}.viewport{height:170px}#fields button{min-height:41px}}
+@media(orientation:landscape) and (max-height:520px){.viewport{height:50svh}body{max-width:680px}header{margin-bottom:6px}}
