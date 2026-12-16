@@ -409,6 +409,7 @@
     }
 
     function hideLoginScreen() {
+        window.updateScanButtons?.();
         var loginScreen = document.getElementById('loginScreen');
         if (loginScreen) loginScreen.style.display = 'none';
         var logoutButton = document.getElementById('logoutBtn');
@@ -1014,6 +1015,7 @@
             colorRows: colorRows
         }).then(function () {
             closeModal(true);
+            form.dispatchEvent(new Event('pattern-saved'));
             showSuccessMessage('Wzór dodany pomyślnie!');
             return loadAllData(true);
         }).then(function () {
@@ -1069,6 +1071,7 @@
             colorRows: collectGlobalColorRows(formData, context.timestamp)
         }).then(function () {
             closeModal(true);
+            form.dispatchEvent(new Event('pattern-saved'));
             showSuccessMessage('Wzór został zaktualizowany!');
             return loadAllData(true);
         }).then(function () {

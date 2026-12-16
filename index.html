@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SENTREX SOMA 3 - Wzory</title>
-    <meta name="soma-release" content="3.1.2 2026-12-12">
+    <meta name="soma-release" content="3.2.0 2026-12-16">
     <link rel="stylesheet" href="./wzory-scanner.css">
     <meta name="wzory-api" content="https://soma3-wzory-api.pileksoftware.workers.dev">
     <meta name="theme-color" content="#101d2b">
@@ -2925,8 +2925,11 @@
         <div class="search-bar">
             <div class="scan-search">
             <input type="text" class="search-input" id="searchInput" placeholder="🔍 Szukaj wzorów..." oninput="handleSearch()">
-            <button type="button" class="btn" id="scanCard" aria-label="Skanuj kartę produkcyjną" title="Skanuj kartę produkcyjną">
+            <button type="button" class="btn" id="scanCard" aria-label="Znajdź wzór po indeksie klisz" title="Znajdź wzór po indeksie klisz">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 2-2 2H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+            </button>
+            <button type="button" class="btn" id="scanAdd" hidden aria-label="Dodaj wzór ze zdjęć" title="Dodaj wzór ze zdjęć">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
             </button>
             </div>
         </div>
@@ -7324,6 +7327,7 @@ function generateBlankTableHTML(includeHeader, includeNotes, addPageBreak, secti
         // Inicjalizację uruchamia klient bazy Cloudflare po podłączeniu API.
     </script>
     <script src="./wzory-cloud-data.js"></script>
+    <script src="./wzory-scan-draft.js"></script>
     <script src="./wzory-scanner.js"></script>
     <script type="module" src="./wzory-install.js"></script>
     <script src="./soma-pwa-client.js" data-worker-path="./wzory-sw.js"></script>

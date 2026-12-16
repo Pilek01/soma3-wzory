@@ -2,9 +2,13 @@
 
 Aplikacja: https://pilek01.github.io/soma3-wzory/
 
-Wydanie 3.1.0 (12.12.2026) używa Cloudflare D1 jako głównej bazy i wysyła dodatkową kopię nowych zapisów do Google Sheets.
+Wydanie 3.2.0 (16.12.2026) zawiera Skaner 3.0. Główną bazą jest Cloudflare D1. Kopia nowych zapisów trafia do Google Sheets.
 
-Ikona aparatu obok wyszukiwarki otwiera skaner kart. Gość może wyszukiwać wzory. Operator może też uzupełnić formularz nowego wzoru ze zdjęcia. Jeżeli indeks już istnieje, aplikacja otwiera zapisany wzór. Zdjęcie jest przetwarzane na urządzeniu. Pierwsze uruchomienie OCR i sprawdzenie danych w bazie wymagają internetu.
+Ikona aparatu obok wyszukiwarki uruchamia wyszukiwanie na żywo, dostępne także dla gości. Ustaw indeksy klisz w ramce i poczekaj na dwa zgodne odczyty. Jeśli widzisz kilka indeksów, wybierz właściwy. Latarka i zoom zależą od możliwości przeglądarki i aparatu.
+
+Przycisk „+” otwiera dodawanie ze zbliżeń. Każde pole można wypełnić ręcznie. Po wpisaniu indeksu aplikacja podpowie klienta. Możesz obrócić zdjęcie, przyciąć kadr i użyć tego samego zdjęcia do kilku pól. Przy istniejącym wzorze wybierz podgląd lub nową wersję. Ręczne dodawanie z listy klientów nadal działa.
+
+Obraz jest przetwarzany na urządzeniu. Po zamknięciu skanera zdjęcie przestaje być dostępne. W tej przeglądarce przechowywany jest jeden szkic na użytkownika, w tym uzupełnione sekcje. Po udanym zapisie wzoru szkic jest usuwany. Pierwsze uruchomienie OCR i sprawdzenie danych w bazie wymagają internetu.
 
 Przy rozbieżnych nazwach klientów możesz zapamiętać alias dla swojego konta na tym urządzeniu. Usuniesz go w skanerze w sekcji „Zapamiętane nazwy”. Jeśli numer klienta występuje kilka razy, zawsze wybierasz firmę ręcznie.
 
